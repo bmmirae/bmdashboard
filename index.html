@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.138</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.139</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.138</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.139</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -631,6 +631,7 @@ function openCoHist(company,manager,ctx,row){
   const r=row||(CURRENT_ROWS||[]).find(x=>x.company===company&&x.manager===manager)||(window._allRows||[]).find(x=>x.company===company&&x.manager===manager);
   if(!r){toast('업체 데이터를 찾을 수 없습니다','err');return;}
   CH.r=r;CH.log=null;CH.cmt=null;CH.ctx=ctx||null;
+  try{nvFavSeen(r);}catch(e){}   // [v5.139] 즐겨찾기 '새 기록' 확인
   let w=document.getElementById('coHistWrap');if(!w){w=document.createElement('div');w.id='coHistWrap';w.onclick=e=>{if(e.target===w&&_downT===w)closeCoHist();};document.body.appendChild(w);}
   w.innerHTML='<div id="coHist"></div>';w.style.display='flex';chRender();
   chLoadExtra();
@@ -1473,6 +1474,10 @@ function renderLongMemoChips(recalls){
   if(!longOnes.length)return'';
   return renderRecallChips(longOnes);
 }
+function nvCkChanged(l,r){const d=String(l.actedAt||'').slice(0,10);if(!d)return '';
+  const lc=String(r.lastContact||'').slice(0,10);if(lc&&lc>d)return '새 통화 있음';
+  if(l.gradeSnapshot&&r.grade&&nvGrp(l.gradeSnapshot)!==nvGrp(r.grade))return '가망도 변경';
+  const t=new Date(d+'T00:00:00');if(!isNaN(t)&&(Date.now()-t)/86400000>=60)return '60일 경과';return '';}
 function getNeedItemsFor(rowsSubset){
   // 같은 업체(company+manager+firstCall)에 여러 조건이 동시 해당하면 하나로 묶어서 반환
   const needMap=new Map();
@@ -1482,6 +1487,12 @@ function getNeedItemsFor(rowsSubset){
     // 이후 등급 변경 등으로 다른 카테고리에 새로 해당되어도 체크필요에 다시 노출하지 않음
     const isArchivedCompany=_checkLogData.some(l=>l.company===r.company&&l.manager===r.manager&&l.firstCall===fc&&l.status==='보관'&&l.deleted!=='Y');
     if(isArchivedCompany) return;
+    // [v5.139] 즐겨찾기에 있는 동안은 안 뜸 (즐겨찾기 안에서 '새 기록'으로 표시)
+    if(typeof nvFav==='function'&&nvFav().has(rptKey(r))) return;
+    // [v5.139] 즐겨찾기 '종료'(업체 단위 '*'): 변화(새 통화·가망도 변경·60일 경과) 있을 때만 다시
+    const endLog=_checkLogData.find(l=>l.company===r.company&&l.manager===r.manager&&l.firstCall===fc&&l.category==='*');
+    let re='';
+    if(endLog&&endLog.status==='확인완료'){const ch=nvCkChanged(endLog,r);if(!ch)return;re='종료 후 '+ch;}
     const cats=classifyCheckItem(r);
     const unlogged=cats.filter(({cat})=>{
       const logEntry=_checkLogData.find(l=>l.company===r.company&&l.manager===r.manager&&l.firstCall===fc&&l.category===cat);
@@ -1492,11 +1503,15 @@ function getNeedItemsFor(rowsSubset){
         const newRecall=!!(logEntry.deletedLastRecall&&r._latestDate&&r._latestDate>logEntry.deletedLastRecall);
         return gradeChanged||newRecall;
       }
-      return false; // 확인완료/보관(삭제 안 된) 상태는 기존과 동일하게 계속 차단
+      if(logEntry.status==='재시작') return true;   // [v5.139] 즐겨찾기 '추적재시작'
+      if(re) return true;   // 종료 후 변화 → 지금 해당하는 이유 모두 표시
+      // [v5.139] 넘기기·보내기(확인완료): 새 통화·가망도 변경·60일 경과 때만 다시 (예전: 14일 지나면 무조건)
+      if(logEntry.status==='확인완료'){const ch=nvCkChanged(logEntry,r);if(ch){if(!re)re=ch;return true;}}
+      return false; // 보관 등은 계속 차단
     });
     if(unlogged.length){
       const rowKey=r.company+'|||'+r.manager+'|||'+fc;
-      needMap.set(rowKey,{r,cats:unlogged});
+      needMap.set(rowKey,{r,cats:unlogged,re});
     }
   });
   return[...needMap.values()];
@@ -2744,6 +2759,7 @@ function _promoRoundSW(id){const data=_PR&&_PR[_PRbu];const list=Array.isArray(d
 function _promoLoad(promo){const el=document.getElementById('promoContent');if(!el)return;el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.139] (서버 v5.35) 살펴볼 업체: 넘긴 업체는 새 통화·가망도 변경·60일 경과 때만 다시(이유 표시), 즐겨찾기에 있는 동안은 안 뜸 · 즐겨찾기 '● 새 기록'(넣은 뒤 새 통화·가망도 변경, 패널 열면 확인) · ★ 해제 = 종료 / 추적재시작 · 어두움 모드 업체 패널 첫콜 상자 -->
 <!-- [v5.138] 공지 줄: 팀 홈 안 → 상단 바 아래 공통 띠(모든 화면), 색 강조(일반=연남색+왼쪽 띠, 📌고정=진남색), 여러 건이면 5초마다 다음 공지 -->
 <!-- [v5.136] 4단계: 새 리포트(신규 · 이관 · 파이프라인+컨택포인트, 기간 선택, 엑셀 받기) · 이전 화면 제거(메뉴·버튼 없앰, 예전 화면 그리기 생략으로 로딩도 가벼워짐 · 사원 계정은 사원 화면으로) · 인원 관리 새 디자인 -->
 <!-- [v5.135] 부서 프로모션 등록·관리는 공지·쿠폰 > 프로모션 탭으로 · 업무 > 프로모션은 본부 프로모션 페이지 중심(진행 중 부서 프로모션은 위에 보기 전용 카드) -->
@@ -3126,6 +3142,18 @@ body.nv-t-dark .nv-ntc.on .lb{color:#0F1115}
 body.nv-t-dark .nv-ntc.pin,body.nv-t-dark .nv-ntc.pin .lb,body.nv-t-dark .nv-ntc.pin .nv-ntc-w{color:#0F1115}
 body.nv-t-dark .nv-ntc.pin .sc,body.nv-t-dark .nv-ntc.pin .nb{color:rgba(15,17,21,.7)}
 .nv-body{padding-top:16px}
+.nv-q .tags .re{background:var(--ac-s);color:var(--ac);font-weight:600}
+.nv-new{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--ac);border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px;line-height:18px}
+.nv-nav .n{white-space:nowrap}
+body.nv-t-dark .nv-new{color:#0F1115}
+.nv-pill.b.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.nv-nav .n.nv-fav-new{background:var(--ac);color:#fff;margin-right:4px}
+#nvModal .nv-unf{width:440px}
+.nv-unf-b{display:block;width:100%;text-align:left;border:1px solid var(--ln3);background:var(--sf);border-radius:10px;padding:12px 14px;margin-top:10px;cursor:pointer;color:var(--tx)}
+.nv-unf-b:hover{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
+.nv-unf-b b{display:block;font-size:15px;margin-bottom:3px}.nv-unf-b span{font-size:13px;color:var(--t3);line-height:1.5}
+body.nv-t-dark .ch-first{background:rgba(201,162,240,.12);border-color:rgba(201,162,240,.35)}body.nv-t-dark .ch-first .d{color:#C9A2F0}body.nv-t-dark .ch-first .m{color:var(--tx)}
+body.nv-t-dark .nv-pill.b.on,body.nv-t-dark .nv-nav .n.nv-fav-new{color:#0F1115}
 .nv-ntc.err{border-color:var(--red-l)}.nv-ntc.err .tt{color:var(--red)}.nv-ntc.err a{color:var(--ac)}
 #nvNtc:empty{display:none}
 .nv-sp{display:flex;align-items:flex-end;gap:1px;height:22px}
@@ -3251,9 +3279,9 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.138</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.139</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
-    '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기','<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
+    '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
     gl('관리')+it('post','공지·쿠폰')+it('card','명함 관리')+it('mem','인원 관리')+'</div>';
 }
@@ -3371,7 +3399,7 @@ async function nvFavLoad(){
     for(let i=0;i<Math.max(1,f.length);i+=NV_CH){const ch=f.slice(i,i+NV_CH);
       const r=await callServer('serverFavOp',{role:SESSION.role,token:SESSION.token,op:i?'add':'init',keys:ch,xls:xs});
       if(i&&r&&r.success){const x=ch.filter(k=>xs.includes(k));if(x.length)await callServer('serverFavOp',{role:SESSION.role,token:SESSION.token,op:'xlsOn',keys:x});}}
-  }else{_nvFav=new Set(res.fav||[]);_nvXs=new Set(res.xls||[]);_nvMeta={};(res.items||[]).forEach(it=>{_nvMeta[it.k]={g:it.g||'',ad:it.ad||'',am:it.am||'',done:!!it.done};});_nvGroups=res.groups||[];}
+  }else{_nvFav=new Set(res.fav||[]);_nvXs=new Set(res.xls||[]);_nvMeta={};(res.items||[]).forEach(it=>{_nvMeta[it.k]={g:it.g||'',ad:it.ad||'',am:it.am||'',done:!!it.done,b:it.b||'',s:it.s||it.at||''};});_nvGroups=res.groups||[];}
   nvFavCache();nvFavCnt();nvBellCnt();
   if(document.body.classList.contains('nv-on')&&['db','fav','home'].includes(NV.page))nvRefreshDb();
 }
@@ -3380,10 +3408,37 @@ async function nvFavOp(op,keys,extra){
     if(!r||!r.success){toast('즐겨찾기 저장 실패: '+((r&&r.error)||'연결 오류')+' · 새로고침 후 다시 시도','err');_nvFavFor='';return false;}}
   return true;}
 function nvFavRows(){const f=nvFav();if(!f.size)return[];return(CURRENT_ROWS||[]).filter(r=>f.has(rptKey(r)));}
-function nvFavCnt(){const n=nvFavRows().length;document.querySelectorAll('.nv-fav-n').forEach(e=>e.textContent=n);}
+function nvFavCnt(){const n=nvFavRows().length;document.querySelectorAll('.nv-fav-n').forEach(e=>e.textContent=n);
+  const nn=nvFavRows().filter(nvFavNew).length;document.querySelectorAll('.nv-fav-new').forEach(e=>{e.textContent=nn?'새 '+nn:'';e.style.display=nn?'':'none';});}
+/* [v5.139] 즐겨찾기 '새 기록': 넣은 뒤(또는 마지막 확인 뒤) 새 통화 · 가망도 변경 */
+function nvFavNew(r){const m=nvMeta()[rptKey(r)];if(!m||!m.s)return '';const sd=String(m.s).slice(0,10);
+  const lc=String(r.lastContact||'').slice(0,10);if(lc&&lc>sd)return '새 통화';
+  if(m.b&&r.grade&&nvGrp(m.b)!==nvGrp(r.grade))return nvGrp(m.b)+' → '+nvGrp(r.grade);return '';}
+function nvFavSeen(r){if(!r||!nvFav().has(rptKey(r))||!nvFavNew(r))return;const k=rptKey(r);
+  nvMeta()[k]=Object.assign(nvMeta()[k]||{},{b:r.grade||'',s:nvNowTs()});nvFavCache();nvFavCnt();nvFavOp('seen',[k],{grades:{[k]:r.grade||''}});
+  if(NV.page==='fav'&&document.body.classList.contains('nv-on'))setTimeout(nvRefreshDb,50);}
+/* ★ 해제: 종료(변화 있을 때만 살펴볼에 다시) / 추적재시작(조건 맞으면 바로 다시) */
+function nvUnfavAsk(r){let m=document.getElementById('nvModal');if(!m){m=document.createElement('div');m.id='nvModal';m.onclick=e=>{if(e.target===m&&_downT===m)m.style.display='none';};document.body.appendChild(m);}
+  NV.unf=r;
+  m.innerHTML='<div class="bx nv-unf"><h3>즐겨찾기에서 빼기</h3><div class="mt">'+nvE(r.company)+' · '+nvE(r.manager)+'</div>'+
+    '<button class="nv-unf-b" onclick="nvUnfav(\'end\')"><b>종료</b><span>이 업체는 끝난 것으로 처리 · 새 통화·가망도 변경·60일 경과 때만 살펴볼 업체에 다시 떠요</span></button>'+
+    '<button class="nv-unf-b" onclick="nvUnfav(\'re\')"><b>추적재시작</b><span>살펴볼 업체로 돌려보내요 · 놓친 재콜·정체 등에 해당하면 바로 다시 떠요</span></button>'+
+    '<div class="ft"><button class="nv-btn" onclick="document.getElementById(\'nvModal\').style.display=\'none\'">취소</button></div></div>';
+  m.style.display='flex';}
+async function nvUnfav(mode){const r=NV.unf;document.getElementById('nvModal').style.display='none';if(!r)return;
+  const f=nvFav(),k=rptKey(r),fc=normalizeDate(r.firstCall)||'',now=nvNowTs().slice(0,16);
+  f.delete(k);nvXset().delete(k);delete nvMeta()[k];nvFavCache();nvFavCnt();nvBellCnt();nvFavOp('del',[k]);
+  const save=(cat,st)=>callServer('serverSaveCheckLog',{role:SESSION.role,token:SESSION.token,company:r.company,manager:r.manager,firstCall:fc,category:cat,status:st,grade:r.grade||''});
+  const setLocal=(cat,st)=>{const l=_checkLogData.find(x=>x.company===r.company&&x.manager===r.manager&&x.firstCall===fc&&x.category===cat);if(l){l.status=st;l.actedAt=now;l.gradeSnapshot=r.grade||'';}else _checkLogData.unshift({company:r.company,manager:r.manager,firstCall:fc,category:cat,status:st,actor:'',actedAt:now,deleted:'',gradeSnapshot:r.grade||''});};
+  if(mode==='end'){setLocal('*','확인완료');toast('종료 — 즐겨찾기에서 뺐어요');nvRefreshDb();const res=await save('*','확인완료');if(!res||!res.success)toast('기록 저장 실패: '+((res&&res.error)||'연결 오류'),'err');return;}
+  const ls=_checkLogData.filter(x=>x.company===r.company&&x.manager===r.manager&&x.firstCall===fc&&x.status==='확인완료');
+  const cats=[...new Set(ls.map(x=>x.category))];
+  cats.forEach(c=>setLocal(c,'재시작'));toast('추적재시작 — 살펴볼 업체로 돌려보냈어요');nvRefreshDb();
+  for(const c of cats){const res=await save(c,'재시작');if(!res||!res.success){toast('기록 저장 실패: '+((res&&res.error)||'연결 오류'),'err');break;}}}
 function nvStar(i,btn){const r=NV.view[i];if(!r)return;const f=nvFav(),k=rptKey(r),on=!f.has(k);
-  if(on)f.add(k);else{f.delete(k);nvXset().delete(k);delete nvMeta()[k];}
-  nvFavCache();nvFavCnt();nvBellCnt();nvFavOp(on?'add':'del',[k]);
+  if(!on){nvUnfavAsk(r);return;}   // [v5.139] 해제는 종료 / 추적재시작 고르기
+  f.add(k);nvMeta()[k]=Object.assign(nvMeta()[k]||{},{b:r.grade||'',s:nvNowTs()});
+  nvFavCache();nvFavCnt();nvBellCnt();nvFavOp('add',[k],{grades:{[k]:r.grade||''}});
   if(NV.page==='fav'&&!NV.q){nvRefreshDb();return;}
   btn.classList.toggle('on',on);btn.title=on?'즐겨찾기 해제':'즐겨찾기';}
 function nvXls(i,cb){const r=NV.view[i];if(!r)return;const k=rptKey(r);cb.checked?nvXset().add(k):nvXset().delete(k);nvFavCache();nvFavOp(cb.checked?'xlsOn':'xlsOff',[k]);cb.closest('.nv-tr').classList.toggle('sel',cb.checked);nvXlsCnt();}
@@ -3445,12 +3500,13 @@ function nvDbHtml(){
   let fl=pill('',!NV.g&&!NV.flag,'nvSetG(\'\')','전체',base.length);
   NV_GO.filter(g=>gc[g]).forEach(g=>{fl+=pill('',NV.g===g,'nvSetG(\''+g+'\')',g,gc[g]);});
   Object.keys(gc).filter(g=>!NV_GO.includes(g)).forEach(g=>{fl+=pill('',NV.g===g,'nvSetG(\''+nvE(g)+'\')',nvE(g),gc[g]);});
-  fl+='<span class="nv-vs"></span>'+pill('r',NV.flag==='miss','nvSetF(\'miss\')','놓친 재콜',nMiss)+pill('a',NV.flag==='gap','nvSetF(\'gap\')','정체',nGap);
+  fl+='<span class="nv-vs"></span>'+pill('r',NV.flag==='miss','nvSetF(\'miss\')','놓친 재콜',nMiss)+pill('a',NV.flag==='gap','nvSetF(\'gap\')','정체',nGap)+(fav?pill('b',NV.flag==='new','nvSetF(\'new\')','● 새 기록',base.filter(nvFavNew).length):'');
   // 목록
   let rows=base;
   if(NV.g)rows=rows.filter(r=>nvGrp(r.grade)===NV.g);
   if(NV.flag==='miss')rows=rows.filter(r=>r.missedRecallDate);
   if(NV.flag==='gap')rows=rows.filter(nvGap);
+  if(NV.flag==='new')rows=rows.filter(nvFavNew);
   if(NV.df||NV.dt){rows=rows.filter(r=>{const d=NV.dk==='lc'?(r.lastContact||''):nvFc(r);return d&&(!NV.df||d>=NV.df)&&(!NV.dt||d<=NV.dt);});}
   const key={grade:r=>nvRank(r.grade),co:r=>r.company||'',mem:r=>r.manager||'',fc:r=>nvFc(r),lc:r=>r.lastContact||'',next:r=>r.missedRecallDate?'0'+r.missedRecallDate:(r.nextRecallDate?'1'+r.nextRecallDate:'2'),cnt:r=>r.recallCnt||0,bud:r=>r.budget||0}[NV.sort];
   rows=rows.slice().sort(key?(a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*(NV.asc?1:-1);}:(a,b)=>nvRank(a.grade)-nvRank(b.grade)||String(b.lastContact||'').localeCompare(String(a.lastContact||''))||(b.budget||0)-(a.budget||0));
@@ -3465,7 +3521,7 @@ function nvDbHtml(){
     '<div class="nv-fl2"><select onchange="NV.dk=this.value;nvRefreshDb()" title="날짜 기준"><option value="fc"'+(NV.dk==='fc'?' selected':'')+'>첫콜</option><option value="lc"'+(NV.dk==='lc'?' selected':'')+'>마지막 컨택</option></select><input type="date" value="'+NV.df+'" onchange="NV.df=this.value;nvRefreshDb()"><span>~</span><input type="date" value="'+NV.dt+'" onchange="NV.dt=this.value;nvRefreshDb()">'+((NV.df||NV.dt)?'<button class="nv-btn" onclick="NV.df=NV.dt=\'\';nvRefreshDb()">기간 해제</button>':'')+
     tools+'</div>'+
     tbl+
-    '<div class="nv-foot">'+(fav?'★ 해제하면 목록에서 빠져요 · 엑셀 칸을 체크한 업체만 엑셀로 받아요 (양식은 사원 가망DB와 같은 열)':'☆를 누르면 DB 즐겨찾기에 모여요 · 줄을 누르면 업체 패널이 열려요 · 수정은 사원 화면에서')+(more?'<span style="margin-left:auto">'+more+'</span>':'')+'</div></section></div>';
+    '<div class="nv-foot">'+(fav?'● 새 기록 = 넣은 뒤 새 통화·가망도 변경 (열어 보면 확인 처리) · ★ 해제는 종료 / 추적재시작 중 선택 · 엑셀 칸을 체크한 업체만 엑셀로 받아요':'☆를 누르면 DB 즐겨찾기에 모여요 · 줄을 누르면 업체 패널이 열려요 · 수정은 사원 화면에서')+(more?'<span style="margin-left:auto">'+more+'</span>':'')+'</div></section></div>';
 }
 // 업체 표 (팀원 DB · 즐겨찾기 · 팀 홈 요약 목록 공용) — NV.view 기준 번호로 패널·★ 동작
 function nvTable(rows,fav,showMem,lim,empty){
@@ -3479,7 +3535,7 @@ function nvTable(rows,fav,showMem,lim,empty){
     const lcH=lc?nvShort(lc)+' <span class="mu">('+(r.sinceContact===0?'오늘':r.sinceContact+'일 전')+')</span>'+(nvGap(r)?'<span class="nv-tag a" title="평균 간격 '+r.avgGap+'일보다 오래됨">정체</span>':''):'<span class="mu">-</span>';
     const nx=r.missedRecallDate?'<span class="nv-red">'+nvMd(r.missedRecallDate).replace(/ \(.\)/,'')+' 놓침</span>':(r.nextRecallDate?(r.nextRecallDate===t?'<span class="nv-red">오늘</span>':r.nextRecallDate<t?'<span class="mu" title="예정일 이후 재콜 기록 있음">'+nvMd(r.nextRecallDate)+'</span>':nvMd(r.nextRecallDate)):'<span class="mu">-</span>');
     const kw=[r.keyword,r.rank?(/^\d+$/.test(r.rank)?r.rank+'위':r.rank):''].filter(Boolean).join(' · ');
-    h+='<div class="nv-tr'+(on?' sel':'')+'" onclick="nvOpen('+i+',event)">'+(fav?'<span><input type="checkbox" title="엑셀에 포함" '+(on?'checked':'')+' onclick="event.stopPropagation()" onchange="nvXls('+i+',this)"></span>':'')+'<span><button class="nv-star'+(isF?' on':'')+'" title="'+(isF?'즐겨찾기 해제':'즐겨찾기')+'" onclick="event.stopPropagation();nvStar('+i+',this)">'+nvSvg('fav',16)+'</button></span><span>'+nvBadge(r.grade)+'</span><span class="co" title="'+nvE(r.company)+'">'+nvE(r.company)+'</span>'+(showMem?'<span class="mu">'+nvE(r.manager)+'</span>':'')+'<span class="mu" title="'+nvE(kw)+'">'+nvE(kw||'-')+'</span><span>'+(nvShort(nvFc(r))||'-')+'</span><span>'+lcH+'</span><span>'+nx+'</span><span class="c">'+(r.recallCnt||0)+'</span><span class="r">'+(r.budget>0?nvE(fmtB(r.budget)):'<span class="mu">-</span>')+'</span>'+(fav?nvFavCells(i,k,GL,mt[k]):'')+'</div>';
+    h+='<div class="nv-tr'+(on?' sel':'')+'" onclick="nvOpen('+i+',event)">'+(fav?'<span><input type="checkbox" title="엑셀에 포함" '+(on?'checked':'')+' onclick="event.stopPropagation()" onchange="nvXls('+i+',this)"></span>':'')+'<span><button class="nv-star'+(isF?' on':'')+'" title="'+(isF?'즐겨찾기 해제':'즐겨찾기')+'" onclick="event.stopPropagation();nvStar('+i+',this)">'+nvSvg('fav',16)+'</button></span><span>'+nvBadge(r.grade)+'</span><span class="co" title="'+nvE(r.company)+'">'+(fav&&nvFavNew(r)?'<span class="nv-new" title="새 기록: 즐겨찾기에 넣은 뒤(마지막 확인 뒤) '+nvE(nvFavNew(r))+' · 줄을 눌러 열면 확인 처리">새</span>':'')+nvE(r.company)+'</span>'+(showMem?'<span class="mu">'+nvE(r.manager)+'</span>':'')+'<span class="mu" title="'+nvE(kw)+'">'+nvE(kw||'-')+'</span><span>'+(nvShort(nvFc(r))||'-')+'</span><span>'+lcH+'</span><span>'+nx+'</span><span class="c">'+(r.recallCnt||0)+'</span><span class="r">'+(r.budget>0?nvE(fmtB(r.budget)):'<span class="mu">-</span>')+'</span>'+(fav?nvFavCells(i,k,GL,mt[k]):'')+'</div>';
   });
   if(!rows.length)h+='<div class="nv-empty">'+nvE(empty)+'</div>';
   return '<div style="overflow-x:auto"><div style="min-width:'+(fav?1140:980)+'px;--cols:'+cols+'">'+h+'</div></div>';
@@ -3940,9 +3996,9 @@ function nvHomeHtml(){
   const ppl=Object.keys(needBy).filter(n=>!NV.ht||groups.some(g=>g.team===NV.ht&&g.names.includes(n))).sort((a,b)=>needBy[b]-needBy[a]);
   const chipRow=ppl.length>10?'<div class="nv-pchips sel"><select onchange="nvHomeSet(\'hm\',this.value,1);" title="팀원별로 보기"><option value=""'+(NV.hm?'':' selected')+'>팀원: 전체 ('+ppl.reduce((a,n)=>a+needBy[n],0)+')</option>'+ppl.map(n=>'<option value="'+nvE(n)+'"'+(NV.hm===n?' selected':'')+'>'+nvE(n)+' ('+needBy[n]+')</option>').join('')+'</select><span class="mu" style="font-size:13px">팀원 보드 줄을 눌러도 돼요</span></div>':ppl.length>1?'<div class="nv-pchips"><button class="nv-pill'+(NV.hm?'':' on')+'" onclick="NV.hm=\'\';nvRefreshDb()">전체 <b>'+ppl.reduce((a,n)=>a+needBy[n],0)+'</b></button>'+ppl.map(n=>'<button class="nv-pill'+(NV.hm===n?' on':'')+'" onclick="nvHomeSet(\'hm\',\''+nvE(n).replace(/'/g,"\\'")+'\')">'+nvE(n)+' <b>'+needBy[n]+'</b></button>').join('')+'</div>':'';
   const dotC=g=>(NV_GC[nvGrp(g)]||NV_GC['미분류'])[1];
-  const list=need.map((it,i)=>{const r=it.r,pc=nvPrimaryCat(it.cats.map(c=>c.cat));return '<div class="nv-q" onclick="nvCkOpen('+i+')"><span class="dot" style="background:'+dotC(r.grade)+'"></span><div class="m"><b>'+nvE(r.company)+'</b><span class="s">'+nvE(r.manager)+' · '+nvE(nvGrp(r.grade))+'</span><div class="tags">'+it.cats.map(c=>'<span title="'+nvE(c.reason||'')+'">'+nvE(c.cat)+'</span>').join('')+(r.budget>0?'<em>'+nvE(fmtB(r.budget))+'</em>':'')+'</div></div>'+
+  const list=need.map((it,i)=>{const r=it.r,pc=nvPrimaryCat(it.cats.map(c=>c.cat));return '<div class="nv-q" onclick="nvCkOpen('+i+')"><span class="dot" style="background:'+dotC(r.grade)+'"></span><div class="m"><b>'+nvE(r.company)+'</b><span class="s">'+nvE(r.manager)+' · '+nvE(nvGrp(r.grade))+'</span><div class="tags">'+(it.re?'<span class="re" title="처리한 뒤 다시 뜬 이유">↻ '+nvE(it.re)+'</span>':'')+it.cats.map(c=>'<span title="'+nvE(c.reason||'')+'">'+nvE(c.cat)+'</span>').join('')+(r.budget>0?'<em>'+nvE(fmtB(r.budget))+'</em>':'')+'</div></div>'+
     '<span class="nv-qa"><button class="snd" title="DB 즐겨찾기 「'+nvE(pc)+'」 그룹으로 보내기" onclick="event.stopPropagation();nvCkDo('+i+',true)">★ 보내기</button><button title="즐겨찾기로 보내지 않고 목록에서만 빼기" onclick="event.stopPropagation();nvCkDo('+i+',false)">넘기기</button></span></div>';}).join('')||'<div class="nv-empty">살펴볼 업체가 없어요</div>';
-  const checkIn=chipRow+'<div class="nv-cklist" id="nvCkList">'+list+'</div><div class="nv-foot">★ 보내기 = DB 즐겨찾기(이유별 그룹)로 · 넘기기 = 목록에서만 빼기 · 같은 이유로는 다시 안 떠요</div>';
+  const checkIn=chipRow+'<div class="nv-cklist" id="nvCkList">'+list+'</div><div class="nv-foot">★ 보내기 = DB 즐겨찾기(이유별 그룹)로 · 넘기기 = 목록에서만 빼기 · 새 통화·가망도 변경·60일 경과 때만 다시 떠요</div>';
   const tkAll=_nvTalk?nvTalkScope():[],tN=tkAll.filter(t=>t.status==='new').length,tW=tkAll.filter(t=>t.status==='wait').length;
   if(!NV.rtab&&_nvTalk)NV.rtab=tN?'talk':'need';   // 소통함을 불러온 뒤 새 답글이 있으면 소통함 먼저 (처음 한 번)
   const rtab=NV.rtab||'need';
@@ -3959,7 +4015,7 @@ function nvToMem(team,name){NV.page='db';NV.team=team;if(!NV.bu&&myScope().type=
 async function nvCkHandle(it,group){
   const r=it.r,fc=normalizeDate(r.firstCall)||'',cats=it.cats.map(c=>c.cat),now=nvNowTs().slice(0,16);
   cats.forEach(cat=>_checkLogData.unshift({company:r.company,manager:r.manager,firstCall:fc,category:cat,status:'확인완료',actor:'',actedAt:now,deleted:''}));
-  if(group!=null){const k=rptKey(r);nvFav().add(k);const m=nvMeta();m[k]=Object.assign(m[k]||{},{g:group});nvFavCache();nvFavCnt();nvFavOp('add',[k],{group});toast('★ 즐겨찾기 「'+group+'」로 보냄');}
+  if(group!=null){const k=rptKey(r);nvFav().add(k);const m=nvMeta();m[k]=Object.assign(m[k]||{},{g:group,b:r.grade||'',s:nvNowTs()});nvFavCache();nvFavCnt();nvFavOp('add',[k],{group,grades:{[k]:r.grade||''}});toast('★ 즐겨찾기 「'+group+'」로 보냄');}
   else toast('넘김 — 목록에서 뺐어요');
   nvRefreshDb();
   for(const cat of cats){const res=await callServer('serverSaveCheckLog',{role:SESSION.role,token:SESSION.token,company:r.company,manager:r.manager,firstCall:fc,category:cat,status:'확인완료',grade:r.grade||''});if(!res||!res.success){toast('기록 저장 실패: '+((res&&res.error)||'연결 오류'),'err');break;}}
