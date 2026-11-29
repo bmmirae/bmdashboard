@@ -177,6 +177,12 @@ body { font-family: -apple-system, 'Pretendard', sans-serif; background:var(--bg
   0%,100% { box-shadow:0 0 3px 1px rgba(255,215,0,.5); }
   50% { box-shadow:0 0 9px 3px rgba(255,215,0,.95); }
 }
+.badge-silver {
+  background:linear-gradient(90deg, #f1f5f9, #cbd5e1, #94a3b8, #cbd5e1, #f1f5f9);
+  background-size:300% 100%; color:#334155; font-weight:800;
+  animation:sparkle-shimmer 2.5s linear infinite;
+  box-shadow:0 0 4px 1px rgba(148,163,184,.6);
+}
 .badge-platinum {
   position:relative;
   background:linear-gradient(90deg, #dbe9ff, #3b6fd6, #1a3c7a, #3b6fd6, #dbe9ff);
@@ -324,6 +330,7 @@ body.view-summary .panel { padding:12px 8px; }
   </div>
 
   <div id="dashboardCaptureArea">
+    <div id="teamGauge"></div>
     <div id="monthlyExemptBar"></div>
     <div class="achiever-bar" id="achieverBar"></div>
     <div id="weekHistory"></div>
@@ -501,6 +508,7 @@ body.view-summary .panel { padding:12px 8px; }
       </div>
       <div id="missionSummaryCapture">
         <div id="missionCaptureHeader" style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px;font-size:11px;color:var(--text-dim);"></div>
+        <div id="missionTeamGauge"></div>
         <div id="missionSummaryTable"></div>
       </div>
     </div>
@@ -513,7 +521,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.8.6';
+const DASHBOARD_VERSION = 'v8.9.0';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -558,6 +566,41 @@ const JOIN_DATES = {
   '한정화': '2026-10-19',
   '김지현': '2026-10-19',
 };
+
+// 월간 집계 시작일 수동 보정: 그 달 첫 주가 전월 말일에 시작하면 그날부터 당월로 집계 (전월 쪽 집계는 그대로 둬서 중복 허용)
+const MONTH_AGGREGATE_START_OVERRIDE = { '2026-09': new Date(2026, 7, 31), '2026-12': new Date(2026, 10, 30) };
+// [v8.9.0] 당월 이관 총원 합계 8천만원 이상 → 당월 전원 콜+이관 미션 면제
+const TEAM_MONTH_EXEMPT_AMOUNT = 80000000;
+// [v8.9.0] 매출 면제자(일목표 0) 등급: '1억'(금) / '8천'(은). 목록에 없으면 '1억'으로 표시. 매달 명단만 바꾸면 됨
+const REVENUE_TIER = {
+  '심갑용': '1억',
+  '이태웅': '1억',
+  '박서영': '1억',
+};
+function revenueTier(name) { return REVENUE_TIER[name] || '1억'; }
+// 그 달(ym) 전체 이관 합계
+function teamMonthTransferTotal(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const st = fmtDateStr(MONTH_AGGREGATE_START_OVERRIDE[ym] || new Date(y, m - 1, 1));
+  const en = fmtDateStr(new Date(y, m, 0));
+  return STATE.sales.reduce((sum, r) => { const d = String(r['날짜']).substring(0, 10); return (d >= st && d <= en) ? sum + (Number(r['금액']) || 0) : sum; }, 0);
+}
+function teamGaugeHtml(ym) {
+  const tot = teamMonthTransferTotal(ym), goal = TEAM_MONTH_EXEMPT_AMOUNT, max = 100000000;
+  const pct = Math.min(100, tot / max * 100), mk = goal / max * 100, ok = tot >= goal;
+  const won = n => Math.round(n / 10000).toLocaleString() + '만원';
+  return `<div style="display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;background:var(--card);border:1px solid ${ok ? 'var(--green)' : 'var(--border)'};border-radius:10px;">
+    <span style="font-size:12px;font-weight:700;white-space:nowrap;color:var(--text-dim);">${Number(ym.split('-')[1])}월 전체 이관</span>
+    <div style="flex:1;position:relative;height:28px;">
+      <div style="position:absolute;top:4px;left:0;right:0;height:12px;border-radius:6px;background:var(--border);"></div>
+      <div style="position:absolute;top:4px;left:0;width:${pct}%;height:12px;border-radius:6px;background:linear-gradient(90deg,#fb923c,#ec4899);"></div>
+      <div style="position:absolute;top:0;left:${mk}%;height:20px;border-left:2px dashed var(--text);"></div>
+      <div style="position:absolute;top:18px;left:${mk}%;transform:translateX(-50%);font-size:10px;font-weight:700;white-space:nowrap;">8,000만 (전원 면제)</div>
+      <div style="position:absolute;top:18px;right:0;font-size:10px;color:var(--green);font-weight:700;">1억</div>
+    </div>
+    <span style="font-size:15px;font-weight:800;white-space:nowrap;color:${ok ? 'var(--green)' : '#ec4899'};">${won(tot)}${ok ? ' ✅' : ''}</span>
+  </div>`;
+}
 
 const MONTHLY_EXEMPT_AMOUNT = 3000000; // 월 300만원 이상 달성 시 주간 이관목표 면제
 const WEEKLY_SALES_GOAL_DEFAULT = 2000000;
@@ -1198,7 +1241,6 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
   const [wyYear, wyMonth] = weekYearMonth.split('-').map(Number);
   // 월간 집계 시작일 수동 보정(일회성) — 8/31이 9월 첫 주로 취급되면서, 월간 이관 집계도 8/31부터 포함되도록 당김.
   // 8월 쪽 월간 집계는 그대로 두므로(중복 허용), 8/31 이관건이 8월·9월 실적에 둘 다 잡힐 수 있음(의도된 동작).
-  const MONTH_AGGREGATE_START_OVERRIDE = { '2026-09': new Date(2026, 7, 31) };
   const monthStart = MONTH_AGGREGATE_START_OVERRIDE[weekYearMonth] || new Date(wyYear, wyMonth - 1, 1);
   const monthEnd = new Date(wyYear, wyMonth, 0);
   const monthStartStr = dateStr(monthStart);
@@ -1241,6 +1283,9 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       });
     }
   }
+
+  // [v8.9.0] 당월 이관 총원 합계 8천만 이상이면 전원 면제
+  const teamMonthExempt = monthSales.reduce((sum, r) => sum + (Number(r['금액']) || 0), 0) >= TEAM_MONTH_EXEMPT_AMOUNT;
 
   const agentData = {};
   STATE.settings.forEach(s => {
@@ -1330,7 +1375,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
 
     const exemptViaSales = salesPct >= 100 || prevWeekSalesAchievedMap[name] === true;
     // 주간 이관 200만원 달성 시 그 주 + 다음 주 콜미션 면제. 전월 1천만원 이관 달성 시 당월 콜 전체 면제.
-    const callGoalExempt = !skipExempt && hasCallGoal && (exemptViaSales || prevMonthExempt);
+    const callGoalExempt = !skipExempt && hasCallGoal && (exemptViaSales || prevMonthExempt || teamMonthExempt);
     const realCallAchieved = hasCallGoal && callPct >= 100; // 면제 여부와 무관한 실제 통화 달성 여부
     const callAchieved = hasCallGoal ? (callGoalExempt ? true : callPct >= 100) : false; // 패널티 회차 계산 등에 쓰이는 값(면제 포함)
 
@@ -1346,10 +1391,10 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       prevMonthTotal, prevMonthReverseTotal, prevMonthExempt,
       weekSalesCount: mySales.length, monthSalesCount: myMonthSales.length, newBigTransferCount,
       hasCallGoal, callPct, salesPct, callGoalExempt,
-      exemptReason: !callGoalExempt ? '' : (prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
+      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
       goalDays, elapsedGoalDays, projectedCallPct, preJoin: !!(JOIN_DATES[name] && weStr < JOIN_DATES[name]),
       callAchieved, realCallAchieved,
-      salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt,
+      salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt || teamMonthExempt, teamMonthExempt,
       prospectTodayNew: prospect.todayNew || 0,
       prospectWeekNew: prospect.weekNew || 0,
       prospectMonthNew: prospect.monthNew || 0,
@@ -1408,7 +1453,8 @@ function fmtDateStr(d) {
 // key: 그 주 월요일 날짜(yyyy-mm-dd), value: 소속시킬 달(yyyy-mm)
 // 예: 8/31(월)~9/4(금) 주는 대부분 9월 실적이라 9월 첫째 주로 취급하기로 함
 const WEEK_MONTH_OVERRIDE = {
-  '2026-08-31': '2026-09'
+  '2026-08-31': '2026-09',
+  '2026-11-30': '2026-12'
 };
 
 // 주간 범위(rangeStart)가 어느 달 소속인지 결정. 오버라이드가 있으면 그걸 우선, 없으면 월요일 기준 자동 계산.
@@ -1580,6 +1626,7 @@ function renderDashboard() {
   });
 
   renderMonthlyExemptBar();
+  try { document.getElementById('teamGauge').innerHTML = teamGaugeHtml(getWeekYearMonth(STATE.weekStart)); } catch (e) {}
   renderAchieverBar(agentData);
   renderWeekHistory();
 
@@ -1674,7 +1721,7 @@ function renderWeekHistory() {
               <div class="achiever-group ag-call"><div class="ag-title">📞 콜 달성 (${callOnly.length}명)</div><div class="ag-names">${chipList(callOnly,'--blue')}</div></div>
               <div class="achiever-group ag-sales"><div class="ag-title">💰 이관 달성 (${salesOnly.length}명)</div><div class="ag-names">${chipList(salesOnly,'--purple')}</div></div>
               <div class="achiever-group ag-none"><div class="ag-title">⚠️ 미달성 (${none.length}명)</div><div class="ag-names">${chipList(none,'--red')}</div></div>
-              <div class="achiever-group ag-exempt"><div class="ag-title">🎖️ 목표 예외 (1억 이상 달성자) (${exempt.length}명)</div><div class="ag-names">${chipList(exempt,'--gold')}</div></div>
+              <div class="achiever-group ag-exempt"><div class="ag-title">🎖️ 목표 예외 (매출 1억·8천 이상) (${exempt.length}명)</div><div class="ag-names">${chipList(exempt,'--gold')}</div></div>
             </div>
           </div>
         </div>`;
@@ -1749,7 +1796,7 @@ function renderAchieverBar(agentData) {
       <div class="ag-names">${chipList(none, '--red')}</div>
     </div>
     <div class="achiever-group ag-exempt">
-      <div class="ag-title">🎖️ 목표 예외 (1억 이상 달성자) (${exempt.length}명)</div>
+      <div class="ag-title">🎖️ 목표 예외 (매출 1억·8천 이상) (${exempt.length}명)</div>
       <div class="ag-names">${chipList(exempt, '--gold')}</div>
     </div>
   `;
@@ -1888,7 +1935,9 @@ function dayStackBar(d, benefitMin, effectivePct, compact) {
 function renderPersonCard(name, d) {
   let badge = '';
   if (d.dailyGoal === 0) {
-    badge += `<span class="person-badge badge-sparkle">✨ 1억 이상 매출 달성자</span> `;
+    badge += revenueTier(name) === '8천'
+      ? `<span class="person-badge badge-silver">🥈 8천 이상 매출 달성자</span> `
+      : `<span class="person-badge badge-sparkle">✨ 1억 이상 매출 달성자</span> `;
   }
   if (d.prevMonthExempt) {
     badge += `<span class="person-badge badge-platinum">💎 전월 1천만원 이상 이관자</span> `;
@@ -1936,7 +1985,7 @@ function renderPersonCard(name, d) {
     }
   }
   if (d.callGoalExempt && !d.prevMonthExempt) {
-    badge += `<span class="person-badge" style="background:var(--gold-bg);color:var(--gold)">🎯 콜미션 면제(이관200만)</span> `;
+    badge += `<span class="person-badge" style="background:var(--gold-bg);color:var(--gold)">🎯 콜미션 면제(${d.exemptReason})</span> `;
   }
   if (d.leaveDays.length > 0) {
     const types = d.leaveDays.map(l => l.type);
@@ -1983,7 +2032,7 @@ function renderPersonCard(name, d) {
       <div class="metric-row">
         <div class="metric-label"><span>📞 통화시간</span><span class="pct" style="color:var(--gold)">${Math.round(d.callPct)}%${icon} (면제)</span></div>
         <div class="progress-bar"><div class="progress-fill fill-gold" style="width:${pct}%"></div></div>
-        <div class="metric-detail">${Math.round(d.totalMin)}분 / ${Math.round(d.weekGoalMin)}분 (${d.outCount}건 아웃콜) — 이관 200만 달성으로 콜미션 면제</div>
+        <div class="metric-detail">${Math.round(d.totalMin)}분 / ${Math.round(d.weekGoalMin)}분 (${d.outCount}건 아웃콜) — ${d.exemptReason}로 콜미션 면제</div>
       </div>`;
   } else if (d.weekGoalMin === 0) {
     callBar = `
@@ -2113,6 +2162,7 @@ function renderMissionSummaryTable() {
     headerEl.innerHTML = `<span>${dateRangeText}</span><span style="display:flex;gap:8px;align-items:center;">${dowLegend}${riskLegend}</span><span>${uploadText}</span>`;
   }
 
+  try { document.getElementById('missionTeamGauge').innerHTML = teamGaugeHtml(getWeekYearMonth(STATE.weekStart)); } catch (e) {}
   const agentData = computeAgentDataForRange(STATE.weekStart, STATE.weekEnd, STATE.weekOffset);
   const wsStr = fmtDateStr(STATE.weekStart), weStr = fmtDateStr(STATE.weekEnd);
   const weekSalesRows = STATE.sales.filter(s => {
@@ -2156,7 +2206,7 @@ function renderMissionSummaryTable() {
 
   // 1억 이상 달성자(목표 예외, dailyGoal=0)는 별도 섹션으로 분리 — 고정 순서
   const EXEMPT_ORDER = ['심갑용', '이태웅', '박서영'];
-  const exemptList = list.filter(r => r.dailyGoal === 0)
+  const exemptAll = list.filter(r => r.dailyGoal === 0)
     .sort((a, b) => {
       const ia = EXEMPT_ORDER.indexOf(a.name), ib = EXEMPT_ORDER.indexOf(b.name);
       return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
@@ -2221,11 +2271,13 @@ function renderMissionSummaryTable() {
 
   let html = '';
 
-  // ── 1억 이상 달성자 섹션 (골드 테두리, 고정 순서) ──
+  // ── 매출 면제자 섹션: 1억(골드) / 8천(실버) ──
+  [['1억', '✨ 1억 이상 달성자', 'var(--gold)', 'var(--gold-bg)', '✨'], ['8천', '🥈 8천 이상 달성자', '#94a3b8', 'rgba(148,163,184,.15)', '🥈']].forEach(([tier, title, bc, bg, icon]) => {
+  const exemptList = exemptAll.filter(r => revenueTier(r.name) === tier);
   if (exemptList.length > 0) {
     html += `
-      <div style="border:2px solid var(--gold); border-radius:10px; padding:10px 8px; margin-bottom:14px; background:var(--gold-bg);">
-        <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;padding:0 4px;">✨ 1억 이상 달성자</div>
+      <div style="border:2px solid ${bc}; border-radius:10px; padding:10px 8px; margin-bottom:14px; background:${bg};">
+        <div style="font-size:12px;font-weight:800;color:${bc};margin-bottom:6px;padding:0 4px;">${title}</div>
         <div class="mission-row head" style="grid-template-columns:${COLS};">
           <div>순위</div><div>소속</div><div>이름</div><div>통화시간</div><div>주간이관</div><div>월간이관</div><div>월간베네핏</div><div>주간 이관/가망</div>
         </div>`;
@@ -2233,7 +2285,7 @@ function renderMissionSummaryTable() {
       const c = renderMissionCell(row);
       html += `
         <div class="mission-row" style="grid-template-columns:${COLS};">
-          <div class="mission-rank">✨</div>
+          <div class="mission-rank">${icon}</div>
           <div class="mission-team">${row.team}</div>
           <div class="mission-name">${row.name}</div>
           <div class="mission-call">
@@ -2248,6 +2300,7 @@ function renderMissionSummaryTable() {
     });
     html += `</div>`;
   }
+  });
 
   // ── 전월 1천만원 이상 이관자 섹션 (플래티넘 테두리) ──
   if (prevMonthList.length > 0) {
