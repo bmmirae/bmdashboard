@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.140</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.141</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.140</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.141</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -913,11 +913,11 @@ async function loadData(forceRefresh=false){
   loading(true,forceRefresh?'🔄 최신 데이터 불러오는 중...':'📡 데이터 불러오는 중...');
   try{
     const [res]=await Promise.all([callData({role:SESSION.role,token:SESSION.token,forceRefresh}),loadCheckLog()]);
-    if(!res.success){if(res.error.includes('세션'))doLogout();throw new Error(res.error);}
+    if(!res||!res.success){const er=String((res&&res.error)||'서버 응답 오류');if(er.includes('세션'))doLogout();throw new Error(er);}
     logDiag(res);
     lsSave(SESSION.role,res);_applyData(res);
     toast('✅ 데이터 로드 완료!'+(res._cached?' (서버캐시)':''));
-  }catch(e){toast('❌ '+e.message,'err');}
+  }catch(e){toast('❌ '+e.message,'err');if(NV.loading&&document.body.classList.contains('nv-on')){NV.loadErr=e.message||'연결 오류';nvRender();}}
   finally{loading(false);}
 }
 
@@ -966,6 +966,7 @@ function showDash(){
   document.getElementById('headerScope').textContent=(ri.scope||'내 가망건')+' | '+new Date().toLocaleString('ko-KR');
   initYearSelect();
   setTimeout(updateStickyBarTop,50);
+  if(nvEnabled()){NV.loading=true;NV.loadErr='';nvShow();}   // [v5.141] 새 화면 틀 먼저 (데이터 오기 전 옛 화면 안 보이게)
 }
 
 // ── 네비게이션 ─────────────────────────────────
@@ -2759,6 +2760,7 @@ function _promoRoundSW(id){const data=_PR&&_PR[_PRbu];const list=Array.isArray(d
 function _promoLoad(promo){const el=document.getElementById('promoContent');if(!el)return;el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.141] 로그인·새로고침 직후 데이터 불러오는 동안 옛 화면 틀이 보이던 문제: 새 화면 틀을 먼저 띄우고 본문에 '불러오는 중'(실패 시 다시 시도) -->
 <!-- [v5.140] 업무미션: 주간미션요약만 → 미션 대시보드 전체 그대로 (탭·잠금 등 대시보드 자체 동작 그대로, 화면 높이에 맞춤) -->
 <!-- [v5.139] (서버 v5.35) 살펴볼 업체: 넘긴 업체는 새 통화·가망도 변경·60일 경과 때만 다시(이유 표시), 즐겨찾기에 있는 동안은 안 뜸 · 즐겨찾기 '● 새 기록'(넣은 뒤 새 통화·가망도 변경, 패널 열면 확인) · ★ 해제 = 종료 / 추적재시작 · 어두움 모드 업체 패널 첫콜 상자 -->
 <!-- [v5.138] 공지 줄: 팀 홈 안 → 상단 바 아래 공통 띠(모든 화면), 색 강조(일반=연남색+왼쪽 띠, 📌고정=진남색), 여러 건이면 5초마다 다음 공지 -->
@@ -3155,6 +3157,9 @@ body.nv-t-dark .nv-new{color:#0F1115}
 .nv-unf-b b{display:block;font-size:15px;margin-bottom:3px}.nv-unf-b span{font-size:13px;color:var(--t3);line-height:1.5}
 body.nv-t-dark .ch-first{background:rgba(201,162,240,.12);border-color:rgba(201,162,240,.35)}body.nv-t-dark .ch-first .d{color:#C9A2F0}body.nv-t-dark .ch-first .m{color:var(--tx)}
 body.nv-t-dark .nv-pill.b.on,body.nv-t-dark .nv-nav .n.nv-fav-new{color:#0F1115}
+@keyframes nvSk{to{background-position:-200% 0}}
+.nv-sk{border-radius:12px;background:linear-gradient(90deg,var(--mut) 25%,var(--hv) 50%,var(--mut) 75%);background-size:200% 100%;animation:nvSk 1.2s linear infinite}
+body.nv-on #lov{display:none!important}
 .nv-ntc.err{border-color:var(--red-l)}.nv-ntc.err .tt{color:var(--red)}.nv-ntc.err a{color:var(--ac)}
 #nvNtc:empty{display:none}
 .nv-sp{display:flex;align-items:flex-end;gap:1px;height:22px}
@@ -3280,7 +3285,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.140</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.141</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
@@ -3340,12 +3345,17 @@ function nvGo(p){
 }
 function nvUnmount(){NV.mounted.forEach(m=>{if(m.p)m.p.insertBefore(m.el,m.n||null);});NV.mounted=[];}
 function nvMount(id){const el=typeof id==='string'?document.getElementById(id):id;if(!el)return null;NV.mounted.push({el,p:el.parentNode,n:el.nextSibling});return el;}
+function nvLoadingHtml(){   // [v5.141] 데이터 오기 전 본문
+  if(NV.loadErr)return '<div class="nv-wrap"><div class="nv-empty" style="padding:60px 0">데이터를 불러오지 못했어요 · '+nvE(NV.loadErr)+'<br><button class="nv-btn p" style="margin-top:14px" onclick="NV.loadErr=\'\';nvRender();loadData(true)">다시 시도</button></div></div>';
+  const sk=(h,w)=>'<div class="nv-sk" style="height:'+h+'px;'+(w?'width:'+w:'')+'"></div>';
+  return '<div class="nv-wrap"><div class="nv-h1"><h1>불러오는 중…</h1><span style="font-size:14px;color:var(--t3)">팀원 가망DB를 가져오고 있어요</span></div><div class="nv-kpis k7">'+sk(70).repeat(7)+'</div><div class="nv-hgrid"><div>'+sk(360)+'</div>'+sk(360)+'</div></div>';}
 function nvRender(){
   if(!document.body.classList.contains('nv-on'))return;
   document.getElementById('nvSide').innerHTML=nvSideHtml();
   document.getElementById('nvTop').innerHTML=nvTopHtml();
   const body=document.getElementById('nvBody');
   nvUnmount();nvNoticeLoad();
+  if(NV.loading&&!(CURRENT_ROWS||[]).length){body.innerHTML=nvLoadingHtml();return;}
   if(NV.page==='db'||NV.page==='fav'||NV.q){body.innerHTML=nvDbHtml();if(NV.page==='db')nvRegLoad();return;}
   if(NV.page==='home'){body.innerHTML=nvHomeHtml();nvTalkLoad();nvRegLoad();return;}   // 팀 홈 안 변경은 nvRefreshDb()로 다시 그림
 
@@ -4056,7 +4066,7 @@ function nvNoticeOpen(){const L=_nvNtc||[];if(!L.length)return;const b=L[_nvNtcI
 
 // ── 기존 흐름에 연결 ──
 (function(){
-  const _ap=_applyData;_applyData=function(res){(res&&res.rows||[]).forEach(nvFixMt);if(res&&res._at)NV.dataAt=res._at;_ap(res);nvHeaderBtn();if(['all','bu','team'].includes(myScope().type))nvFavLoad();if(nvEnabled())nvShow();else if(document.body.classList.contains('nv-on'))nvRender();};
+  const _ap=_applyData;_applyData=function(res){NV.loading=false;NV.loadErr='';(res&&res.rows||[]).forEach(nvFixMt);if(res&&res._at)NV.dataAt=res._at;_ap(res);nvHeaderBtn();if(['all','bu','team'].includes(myScope().type))nvFavLoad();if(nvEnabled())nvShow();else if(document.body.classList.contains('nv-on'))nvRender();};
   const _lo=doLogout;doLogout=function(){nvHide();NV.regMode='new';NV.rtab='';NV.reg=null;NV.regOpen=false;_nvTalk=null;NV.talkTab='';NV.talkAll=false;_nvNtc=null;_nvFav=null;_nvXs=null;_nvFavFor='';_nvMeta=null;_nvGroups=null;NV.fg='';NV.fmem='';NV._init=0;NV.q='';NV.g='';NV.flag='';NV.page='home';NV.hk=NV.hm=NV.ht='';NV.ckTab='need';_lo();};
   const _cd=callData;callData=async function(p){const r=await _cd(p);if(r&&r.success&&!r._at){r._at=Date.now();NV.dataAt=r._at;const el=document.querySelector('.nv-at');if(el)el.textContent=nvDataAt();}return r;};
   const _rc=refreshCheckSectionOnly;refreshCheckSectionOnly=function(){try{_rc();}catch(e){}if(document.body.classList.contains('nv-on')&&NV.page==='home')nvRender();};
