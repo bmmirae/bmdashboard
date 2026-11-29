@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.139</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.140</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.139</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.140</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -796,9 +796,9 @@ async function openMissionTab(force){
   await callServer('serverSsoCheck',{role:SESSION.role,token:SESSION.token});   // 세션 만료면 로그인 유지로 새 토큰 받아 둠
   _missionFor=SESSION.token;
   const theme=document.documentElement.getAttribute('data-theme')||'light';
-  const src='promo/call-analytics-2507.html?view=summary&theme='+theme+'#sso='+encodeURIComponent(SESSION.role)+'~'+encodeURIComponent(SESSION.token);
+  const src='promo/call-analytics-2507.html';   // [v5.140] 요약만 → 대시보드 전체 그대로
   box.innerHTML='<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px;"><button class="nbtn" style="font-size:11px;" onclick="openMissionTab(true)">🔄 다시 불러오기</button><a class="nbtn" style="font-size:11px;text-decoration:none;" href="promo/call-analytics-2507.html" target="_blank" rel="noopener">↗ 미션 대시보드 전체 열기</a></div>'
-    +'<iframe id="missionFrame" src="'+src+'" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--surface);display:block;" title="주간미션요약"></iframe>';
+    +'<iframe id="missionFrame" src="'+src+'" style="width:100%;height:calc(100vh - 190px);min-height:640px;border:0;border-radius:12px;background:var(--surface);display:block;" title="업무미션 대시보드"></iframe>';
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='missionHeight')return;const f=document.getElementById('missionFrame');if(f)f.style.height=Math.max(400,Math.ceil(e.data.h)+4)+'px';});
 
@@ -2759,6 +2759,7 @@ function _promoRoundSW(id){const data=_PR&&_PR[_PRbu];const list=Array.isArray(d
 function _promoLoad(promo){const el=document.getElementById('promoContent');if(!el)return;el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.140] 업무미션: 주간미션요약만 → 미션 대시보드 전체 그대로 (탭·잠금 등 대시보드 자체 동작 그대로, 화면 높이에 맞춤) -->
 <!-- [v5.139] (서버 v5.35) 살펴볼 업체: 넘긴 업체는 새 통화·가망도 변경·60일 경과 때만 다시(이유 표시), 즐겨찾기에 있는 동안은 안 뜸 · 즐겨찾기 '● 새 기록'(넣은 뒤 새 통화·가망도 변경, 패널 열면 확인) · ★ 해제 = 종료 / 추적재시작 · 어두움 모드 업체 패널 첫콜 상자 -->
 <!-- [v5.138] 공지 줄: 팀 홈 안 → 상단 바 아래 공통 띠(모든 화면), 색 강조(일반=연남색+왼쪽 띠, 📌고정=진남색), 여러 건이면 5초마다 다음 공지 -->
 <!-- [v5.136] 4단계: 새 리포트(신규 · 이관 · 파이프라인+컨택포인트, 기간 선택, 엑셀 받기) · 이전 화면 제거(메뉴·버튼 없앰, 예전 화면 그리기 생략으로 로딩도 가벼워짐 · 사원 계정은 사원 화면으로) · 인원 관리 새 디자인 -->
@@ -3279,7 +3280,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.139</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.140</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
