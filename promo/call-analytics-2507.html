@@ -521,7 +521,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.0';
+const DASHBOARD_VERSION = 'v8.9.1';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -571,6 +571,7 @@ const JOIN_DATES = {
 const MONTH_AGGREGATE_START_OVERRIDE = { '2026-09': new Date(2026, 7, 31), '2026-12': new Date(2026, 10, 30) };
 // [v8.9.0] 당월 이관 총원 합계 8천만원 이상 → 당월 전원 콜+이관 미션 면제
 const TEAM_MONTH_EXEMPT_AMOUNT = 80000000;
+const TEAM_MONTH_EXEMPT_START = '2026-12'; // 이 달부터 적용 (이전 달은 게이지·면제 없음)
 // [v8.9.0] 매출 면제자(일목표 0) 등급: '1억'(금) / '8천'(은). 목록에 없으면 '1억'으로 표시. 매달 명단만 바꾸면 됨
 const REVENUE_TIER = {
   '심갑용': '1억',
@@ -586,6 +587,7 @@ function teamMonthTransferTotal(ym) {
   return STATE.sales.reduce((sum, r) => { const d = String(r['날짜']).substring(0, 10); return (d >= st && d <= en) ? sum + (Number(r['금액']) || 0) : sum; }, 0);
 }
 function teamGaugeHtml(ym) {
+  if (ym < TEAM_MONTH_EXEMPT_START) return '';
   const tot = teamMonthTransferTotal(ym), goal = TEAM_MONTH_EXEMPT_AMOUNT, max = 100000000;
   const pct = Math.min(100, tot / max * 100), mk = goal / max * 100, ok = tot >= goal;
   const won = n => Math.round(n / 10000).toLocaleString() + '만원';
@@ -1285,7 +1287,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
   }
 
   // [v8.9.0] 당월 이관 총원 합계 8천만 이상이면 전원 면제
-  const teamMonthExempt = monthSales.reduce((sum, r) => sum + (Number(r['금액']) || 0), 0) >= TEAM_MONTH_EXEMPT_AMOUNT;
+  const teamMonthExempt = weekYearMonth >= TEAM_MONTH_EXEMPT_START && monthSales.reduce((sum, r) => sum + (Number(r['금액']) || 0), 0) >= TEAM_MONTH_EXEMPT_AMOUNT;
 
   const agentData = {};
   STATE.settings.forEach(s => {
