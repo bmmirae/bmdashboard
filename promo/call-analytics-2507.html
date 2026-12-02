@@ -162,8 +162,10 @@ body { font-family: -apple-system, 'Pretendard', sans-serif; background:var(--bg
 .risk-chip.high { background:#dc2626; color:#fff; }
 .risk-chip.warn { background:#eab308; color:#3b2f00; }
 .person-card.ach-monthly { border:2px solid var(--purple); box-shadow:0 0 0 2px var(--purple-bg); background:var(--purple-bg); }
-.person-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-.person-name { font-size:14px; font-weight:700; }
+.person-header { display:flex; flex-direction:column; align-items:flex-start; gap:5px; margin-bottom:10px; }
+.person-name { font-size:14px; font-weight:700; white-space:nowrap; }
+.person-badges { display:flex; flex-wrap:wrap; gap:4px; }
+.person-badges:empty { display:none; }
 .person-badge { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600; }
 .badge-leave { background:var(--red-bg); color:var(--red); }
 .badge-half { background:var(--yellow-bg); color:var(--yellow); }
@@ -533,7 +535,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.3';
+const DASHBOARD_VERSION = 'v8.9.4';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -1955,11 +1957,11 @@ function renderPersonCard(name, d) {
   let badge = '';
   if (d.dailyGoal === 0) {
     badge += revenueTier(name) === '8천'
-      ? `<span class="person-badge badge-silver">🥈 8천 이상 매출 달성자</span> `
-      : `<span class="person-badge badge-sparkle">✨ 1억 이상 매출 달성자</span> `;
+      ? `<span class="person-badge badge-silver" title="전월 8천만원 이상 매출 달성자">🥈 8천이상 달성자</span>`
+      : `<span class="person-badge badge-sparkle" title="전월 1억원 이상 매출 달성자">✨ 1억이상 달성자</span>`;
   }
   if (d.prevMonthExempt) {
-    badge += `<span class="person-badge badge-platinum">💎 전월 1천만원 이상 이관자</span> `;
+    badge += `<span class="person-badge badge-platinum" title="전월 1천만원 이상 이관 달성 — 당월 미션 전체 면제">💎 전월 1천만원 이관</span>`;
   }
   if (d.eduNotice) {
     const e = d.eduNotice, rg = e.range;
@@ -2137,7 +2139,7 @@ function renderPersonCard(name, d) {
     <div class="person-card ${achClass} ${risk ? "risk-" + risk.level : ""}">
       <div class="person-header">
         <span class="person-name">${name}</span>
-        <div>${badge}${achBadge}</div>
+        <div class="person-badges">${badge}${achBadge}</div>
       </div>
       ${callBar}
       ${weeklyPctHtml(name)}
