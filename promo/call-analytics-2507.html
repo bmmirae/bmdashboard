@@ -535,7 +535,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.4';
+const DASHBOARD_VERSION = 'v8.9.5';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -1291,18 +1291,19 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
     return d >= prevMonthStartStr && d <= prevMonthEndStr;
   });
 
-  // 지난주 주간 이관목표(200만) 달성 여부 맵 — 콜미션 면제 판단용 (재귀 1단계로 제한)
-  // 단, 지난주가 이번 주와 다른 달이면(월 경계) 이월시키지 않음 — 혜택/미션 결과는 달이 바뀌면 리셋
+  // 지난주 이관 결과로 이번 주 콜미션 열외 (재귀 1단계로 제한)
+  // [v8.9.5] 월이 바뀌어도 적용: 지난주 주간 이관 200만 → 열외('week')
+  //          지난주가 전월이고 전월 300만 달성 → 당월 첫 주 열외('month') — 당월 이관목표 면제는 월이 바뀌면 무효
   let prevWeekSalesAchievedMap = {};
   if (!skipExempt && offsetHint !== undefined && offsetHint > 0) {
     const prevRange = computeWeekRangeForOffset(offsetHint - 1);
-    const prevYearMonth = getWeekYearMonth(prevRange.start);
-    if (prevYearMonth === weekYearMonth) {
-      const prevData = computeAgentDataForRange(prevRange.start, prevRange.end, offsetHint - 1, true);
-      Object.keys(prevData).forEach(n => {
-        prevWeekSalesAchievedMap[n] = prevData[n].salesPct >= 100;
-      });
-    }
+    const crossMonth = getWeekYearMonth(prevRange.start) !== weekYearMonth;
+    const crossAllowed = wsStr >= '2026-11-30'; // 12월부터 적용 — 이전 달 첫 주 기록은 기존 규칙(월 경계 리셋) 유지
+    const prevData = computeAgentDataForRange(prevRange.start, prevRange.end, offsetHint - 1, true);
+    if (!crossMonth || crossAllowed) Object.keys(prevData).forEach(n => {
+      if (prevData[n].salesPct >= 100) prevWeekSalesAchievedMap[n] = 'week';
+      else if (crossMonth && prevData[n].monthlyExempt) prevWeekSalesAchievedMap[n] = 'month';
+    });
   }
 
   // [v8.9.0] 당월 이관 총원 합계 8천만 이상이면 전원 면제
@@ -1394,7 +1395,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       ? ((totalMin / elapsedGoalDays) * goalDays / weekGoalMin * 100)
       : null;
 
-    const exemptViaSales = salesPct >= 100 || prevWeekSalesAchievedMap[name] === true;
+    const exemptViaSales = salesPct >= 100 || !!prevWeekSalesAchievedMap[name];
     // 주간 이관 200만원 달성 시 그 주 + 다음 주 콜미션 면제. 전월 1천만원 이관 달성 시 당월 콜 전체 면제.
     const callGoalExempt = !skipExempt && hasCallGoal && (exemptViaSales || prevMonthExempt || teamMonthExempt);
     const realCallAchieved = hasCallGoal && callPct >= 100; // 면제 여부와 무관한 실제 통화 달성 여부
@@ -1412,7 +1413,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       prevMonthTotal, prevMonthReverseTotal, prevMonthExempt,
       weekSalesCount: mySales.length, monthSalesCount: myMonthSales.length, newBigTransferCount,
       hasCallGoal, callPct, salesPct, callGoalExempt,
-      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
+      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : prevWeekSalesAchievedMap[name] === 'month' ? '전월 300만 달성' : '전주 이관 달성'),
       goalDays, elapsedGoalDays, projectedCallPct, preJoin: !!(JOIN_DATES[name] && weStr < JOIN_DATES[name]),
       callAchieved, realCallAchieved,
       salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt || teamMonthExempt, teamMonthExempt,
