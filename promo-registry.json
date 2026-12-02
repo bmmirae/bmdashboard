@@ -1,8 +1,15 @@
 {
   "통합": [
     {
+      "id": "2026-12-legend",
+      "label": "⚔️ MIRAE OF LEGEND (12월)",
+      "file": "promo/winter-run-2612.html",
+      "active": true,
+      "fit": "screen"
+    },
+    {
       "id": "2026-11-suneung",
-      "label": "수능 일타강사 (11월)",
+      "label": "수능 일타강사 (11월 · 종료)",
       "file": "promo/suneung-iltta-2611.html",
       "active": true
     },
