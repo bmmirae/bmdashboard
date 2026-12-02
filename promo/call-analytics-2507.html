@@ -77,6 +77,13 @@ body { font-family: -apple-system, 'Pretendard', sans-serif; background:var(--bg
 .tab-btn { padding:8px 16px; border:none; background:transparent; color:var(--text-dim); font-size:13px; font-weight:600; border-radius:6px; cursor:pointer; transition:.15s; }
 .tab-btn.active { background:var(--accent); color:#fff; }
 .tab-btn:hover:not(.active) { background:var(--card-hover); }
+/* [v8.9.3] 관리 메뉴 (우측 드롭다운) */
+.admin-menu { margin-left:auto; position:relative; }
+.admin-dropdown { display:none; position:absolute; right:0; top:calc(100% + 6px); min-width:230px; background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:0 6px 20px rgba(20,20,40,.15); padding:6px; z-index:50; }
+.admin-dropdown.open { display:block; }
+.admin-dropdown button { display:block; width:100%; text-align:left; padding:9px 12px; border:none; background:transparent; color:var(--text); font-size:13px; font-weight:600; border-radius:6px; cursor:pointer; }
+.admin-dropdown button:hover { background:var(--card-hover); }
+.admin-dropdown button.current { color:var(--accent); background:var(--accent-dim); }
 
 /* ── Panels ── */
 .panel { display:none; padding:20px 24px; }
@@ -314,10 +321,15 @@ body.view-summary .panel { padding:12px 8px; }
 
 <div class="tab-bar">
   <button class="tab-btn active" data-tab="dashboard">📊 현황 대시보드</button>
-  <button class="tab-btn" data-tab="upload">📤 데이터 업로드</button>
-  <button class="tab-btn" data-tab="input">✏️ 근태·기타·이관매출·패널티</button>
-  <button class="tab-btn" data-tab="roster">👥 인원관리</button>
-  <button class="tab-btn" data-tab="revenue">📊 주간미션요약</button>
+  <div class="admin-menu" id="adminMenu">
+    <button class="tab-btn" id="adminMenuBtn" type="button">⚙️ 관리 ▾</button>
+    <div class="admin-dropdown" id="adminDropdown">
+      <button type="button" data-tab="upload">📤 데이터 업로드</button>
+      <button type="button" data-tab="input">✏️ 근태·기타·이관매출·패널티</button>
+      <button type="button" data-tab="roster">👥 인원관리</button>
+      <button type="button" data-tab="revenue">📊 주간미션요약</button>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ 현황 대시보드 ═══ -->
@@ -521,7 +533,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.2';
+const DASHBOARD_VERSION = 'v8.9.3';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -735,20 +747,26 @@ function applyTheme(theme) {
 // ══════════════════════════════════════
 // TABS (업로드/입력 탭은 비밀번호 잠금)
 // ══════════════════════════════════════
+const TAB_LABELS = { upload: '📤 데이터 업로드', input: '✏️ 근태·기타·이관매출·패널티', roster: '👥 인원관리', revenue: '📊 주간미션요약' };
+function showTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  const dashBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
+  const adminBtn = document.getElementById('adminMenuBtn');
+  dashBtn.classList.toggle('active', tab === 'dashboard');
+  adminBtn.classList.toggle('active', tab !== 'dashboard');
+  adminBtn.textContent = tab === 'dashboard' ? '⚙️ 관리 ▾' : `⚙️ 관리 · ${TAB_LABELS[tab].replace(/^\S+\s/, '')} ▾`;
+  document.querySelectorAll('#adminDropdown button').forEach(b => b.classList.toggle('current', b.dataset.tab === tab));
+  document.getElementById('adminDropdown').classList.remove('open');
+  if (tab !== 'dashboard') renderLockOrContent(tab);
+}
 function initTabs() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-
-      if (btn.dataset.tab === 'upload') renderLockOrContent('upload');
-      if (btn.dataset.tab === 'input') renderLockOrContent('input');
-      if (btn.dataset.tab === 'roster') renderLockOrContent('roster');
-      if (btn.dataset.tab === 'revenue') renderLockOrContent('revenue');
-    });
-  });
+  document.querySelector('.tab-btn[data-tab="dashboard"]').addEventListener('click', () => showTab('dashboard'));
+  const dd = document.getElementById('adminDropdown');
+  document.getElementById('adminMenuBtn').addEventListener('click', e => { e.stopPropagation(); dd.classList.toggle('open'); });
+  dd.querySelectorAll('button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.addEventListener('click', e => { if (!document.getElementById('adminMenu').contains(e.target)) dd.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') dd.classList.remove('open'); });
 }
 
 function renderLockOrContent(zone) {
