@@ -251,7 +251,7 @@ body { font-family: -apple-system, 'Pretendard', sans-serif; background:var(--bg
 .save-btn:hover { opacity:.85; }
 
 /* ── Roster table ── */
-.roster-row { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1.2fr auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+.roster-row { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1.2fr 120px auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
 .roster-row.head { font-size:11px; color:var(--text-dim); font-weight:700; border-bottom:2px solid var(--border); }
 .roster-row input { padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:12px; width:100%; }
 .roster-name { font-size:13px; font-weight:600; }
@@ -521,7 +521,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.1';
+const DASHBOARD_VERSION = 'v8.9.2';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -572,13 +572,12 @@ const MONTH_AGGREGATE_START_OVERRIDE = { '2026-09': new Date(2026, 7, 31), '2026
 // [v8.9.0] 당월 이관 총원 합계 8천만원 이상 → 당월 전원 콜+이관 미션 면제
 const TEAM_MONTH_EXEMPT_AMOUNT = 80000000;
 const TEAM_MONTH_EXEMPT_START = '2026-12'; // 이 달부터 적용 (이전 달은 게이지·면제 없음)
-// [v8.9.0] 매출 면제자(일목표 0) 등급: '1억'(금) / '8천'(은). 목록에 없으면 '1억'으로 표시. 매달 명단만 바꾸면 됨
-const REVENUE_TIER = {
-  '심갑용': '1억',
-  '이태웅': '1억',
-  '박서영': '1억',
-};
-function revenueTier(name) { return REVENUE_TIER[name] || '1억'; }
+// [v8.9.2] 매출 면제자(일목표 0) 등급: 인원관리 탭 체크박스 → 설정 탭 '매출등급'(1억/8천). 없으면 '1억'으로 표시
+function revenueTier(name) {
+  const r = STATE.settings.find(x => x['사원명'] === name);
+  const t = r ? String(r['매출등급'] || '').trim() : '';
+  return t === '8천' ? '8천' : '1억';
+}
 // 그 달(ym) 전체 이관 합계
 function teamMonthTransferTotal(ym) {
   const [y, m] = ym.split('-').map(Number);
@@ -3119,7 +3118,7 @@ function renderRosterTable() {
 
   let html = `
     <div class="roster-row head">
-      <div>이름</div><div>소속팀</div><div>일목표(분)</div><div>주간이관목표(원)</div><div></div>
+      <div>이름</div><div>소속팀</div><div>일목표(분)</div><div>주간이관목표(원)</div><div>매출 열외</div><div></div>
     </div>`;
 
   STATE.rosterDraft.forEach((a, idx) => {
@@ -3129,6 +3128,10 @@ function renderRosterTable() {
         <input type="text" value="${a['소속팀']}" onchange="updateRosterField(${idx},'소속팀',this.value)">
         <input type="number" value="${a['일목표분']}" onchange="updateRosterField(${idx},'일목표분',this.value)">
         <input type="number" value="${a['주간이관목표']}" onchange="updateRosterField(${idx},'주간이관목표',this.value)">
+        <div style="display:flex;gap:8px;font-size:12px;white-space:nowrap;">
+          <label style="display:flex;align-items:center;gap:3px;color:var(--gold);font-weight:700;"><input type="checkbox" ${a['매출등급']==='1억'?'checked':''} onchange="setRosterTier(${idx},'1억',this.checked)">1억</label>
+          <label style="display:flex;align-items:center;gap:3px;color:#64748b;font-weight:700;"><input type="checkbox" ${a['매출등급']==='8천'?'checked':''} onchange="setRosterTier(${idx},'8천',this.checked)">8천</label>
+        </div>
         <button class="roster-del" onclick="deleteAgent(${idx})" title="삭제">✕</button>
       </div>`;
   });
@@ -3143,6 +3146,22 @@ function renderRosterTable() {
   }
 }
 
+// [v8.9.2] 매출 열외 체크: 체크 시 일목표 0(이전 값 기억), 해제 시 이전 값 복원. 1억/8천 중 하나만
+function setRosterTier(idx, tier, checked) {
+  ensureRosterDraft();
+  const a = STATE.rosterDraft[idx];
+  if (checked) {
+    if (!a['매출등급'] && Number(a['일목표분']) > 0) a['_prevGoal'] = Number(a['일목표분']);
+    a['매출등급'] = tier;
+    a['일목표분'] = 0;
+  } else {
+    a['매출등급'] = '';
+    if (a['_prevGoal']) a['일목표분'] = a['_prevGoal'];
+  }
+  renderRosterTable();
+  const st = document.getElementById('rosterStatus');
+  if (st) { st.className = 'upload-status'; st.textContent = `${a['사원명']} ${checked ? tier + ' 열외(일목표 0)' : '열외 해제'} — 아래 저장 버튼을 눌러주세요`; }
+}
 function updateRosterField(idx, field, value) {
   ensureRosterDraft();
   if (field === '일목표분' || field === '주간이관목표') value = Number(value) || 0;
@@ -3160,7 +3179,7 @@ function addAgent() {
   if (!name || !team) { status.className = 'upload-status error'; status.textContent = '❌ 이름과 소속팀을 입력해주세요'; return; }
   if (STATE.rosterDraft.some(a => a['사원명'] === name)) { status.className = 'upload-status error'; status.textContent = '❌ 이미 존재하는 이름입니다'; return; }
 
-  STATE.rosterDraft.push({ '사원명': name, '소속팀': team, '일목표분': daily, '주간이관목표': weekly });
+  STATE.rosterDraft.push({ '사원명': name, '소속팀': team, '일목표분': daily, '주간이관목표': weekly, '매출등급': '' });
   document.getElementById('newAgentName').value = '';
   document.getElementById('newAgentTeam').value = '';
   document.getElementById('newAgentDaily').value = '60';
