@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.142</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.143</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.142</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.143</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -526,7 +526,7 @@ function resumeLogin(){
   if(_resumeP)return _resumeP;
   const k=rtkGet();if(!k)return Promise.resolve(false);
   _resumeP=callServer('serverResume',{rtk:k.rtk}).then(res=>{
-    if(!res||!res.success){if(res&&res.error&&!/fetch|network/i.test(res.error))localStorage.removeItem('bm_rtk');return false;}
+    if(!res||!res.success){if(res&&res.gone)localStorage.removeItem('bm_rtk');return false;}   // [v5.143] 확실히 무효(만료·해제·계정 없음)일 때만 삭제
     SESSION={role:res.role,token:res.token,roleInfo:res.roleInfo,scope:res.scope};
     sessionStorage.setItem('dash_session',JSON.stringify(SESSION));return true;
   }).finally(()=>{setTimeout(()=>{_resumeP=null;},0);});
@@ -2741,7 +2741,9 @@ window.addEventListener('resize',updateStickyBarTop);
 window.addEventListener('DOMContentLoaded',function(){
   const saved=sessionStorage.getItem('dash_session');
   if(saved){try{SESSION=JSON.parse(saved);showDash();loadData();}catch(e){sessionStorage.removeItem('dash_session');}}
-  else if(rtkGet()){loading(true,'🔐 로그인 유지 확인 중...');resumeLogin().then(ok=>{loading(false);if(ok){showDash();loadData();}}).catch(()=>loading(false));}   // [v5.112]
+  else if(rtkGet()){loading(true,'🔐 로그인 유지 확인 중...');   // [v5.112] · [v5.143] 일시 오류면 2초 뒤 1번 더
+    const go=ok=>{if(ok){loading(false);showDash();loadData();return true;}return false;};
+    resumeLogin().then(ok=>go(ok)||(rtkGet()?new Promise(r=>setTimeout(r,2000)).then(resumeLogin).then(ok2=>{if(go(ok2))return;loading(false);if(rtkGet()){const e=document.getElementById('loginError');if(e)e.textContent='서버가 잠시 응답하지 않아요 · 로그인 유지는 그대로예요. 잠시 뒤 새로고침(F5) 해 보세요';}}):loading(false))).catch(()=>loading(false));}
   updateStickyBarTop();
   document.addEventListener('mouseover',function(e){const tip=e.target.closest('.recall-tip');if(!tip)return;const content=tip.querySelector('.tip-content');if(!content)return;const rect=tip.getBoundingClientRect();if(rect.top>160){content.style.top=(rect.top-10)+'px';content.style.bottom='auto';content.style.transform='translateY(-100%) translateX(-50%)';}else{content.style.top=(rect.bottom+8)+'px';content.style.bottom='auto';content.style.transform='translateX(-50%)';}let left=rect.left+rect.width/2;const tipW=220;if(left-tipW/2<8)left=tipW/2+8;if(left+tipW/2>window.innerWidth-8)left=window.innerWidth-tipW/2-8;content.style.left=left+'px';});
 });
@@ -2760,6 +2762,7 @@ function _promoRoundSW(id){const data=_PR&&_PR[_PRbu];const list=Array.isArray(d
 function _promoLoad(promo){const el=document.getElementById('promoContent');if(!el)return;el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.143] (서버 v5.37) 로그인 유지: 서버가 '확실히 무효'라고 할 때만 유지키 삭제(일시 오류면 유지·재시도) · 인원 추가·수정·삭제 후 보드 바로 새로 불러오기 -->
 <!-- [v5.142] 공지 창에 댓글 목록·👏 수 표시 + 댓글 쓰기 (댓글 허용 공지만) · 공지 줄에 💬 댓글 수 -->
 <!-- [v5.141] 로그인·새로고침 직후 데이터 불러오는 동안 옛 화면 틀이 보이던 문제: 새 화면 틀을 먼저 띄우고 본문에 '불러오는 중'(실패 시 다시 시도) -->
 <!-- [v5.140] 업무미션: 주간미션요약만 → 미션 대시보드 전체 그대로 (탭·잠금 등 대시보드 자체 동작 그대로, 화면 높이에 맞춤) -->
@@ -3292,7 +3295,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.142</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.143</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
@@ -3671,12 +3674,12 @@ async function nvMemAdd(){const g=id=>(document.getElementById(id)||{}).value||'
   const p={bu:g('mmBu'),team:g('mmTeam'),name:g('mmName').trim(),sheetId:sid,title:g('mmTitle').trim(),joinDate:g('mmJoin'),empId:g('mmEmp').trim()};
   if(!p.name){err.textContent='이름을 입력하세요';return;}if(!p.sheetId){err.textContent='가망 시트 주소(또는 ID)를 입력하세요';return;}
   const b=document.getElementById('mmAdd');b.disabled=true;const r=await callServer('serverAddMember',Object.assign({role:SESSION.role,token:SESSION.token},p));b.disabled=false;
-  if(!r||!r.success){err.textContent=(r&&r.error)||'추가 실패';return;}toast('👤 '+p.name+' 추가 완료');MM.list=null;nvMemLoad(true);}
+  if(!r||!r.success){err.textContent=(r&&r.error)||'추가 실패';return;}toast('👤 '+p.name+' 추가 완료');MM.list=null;nvMemLoad(true);loadData(true);}
 async function nvMemSave(team,name){const t=(document.getElementById('mmEt')||{}).value||'',j=(document.getElementById('mmEj')||{}).value||'';
   const r=await callServer('serverUpdateMember',{role:SESSION.role,token:SESSION.token,team,name,title:t.trim(),joinDate:j});if(!r||!r.success){toast((r&&r.error)||'수정 실패','err');return;}
-  toast(name+' 정보 수정');MM.edit=null;nvMemLoad(true);}
+  toast(name+' 정보 수정');MM.edit=null;nvMemLoad(true);loadData(true);}
 async function nvMemDel(team,name){if(!confirm(name+'('+team+')님을 인원DB에서 지울까요?\n가망 시트 파일은 지워지지 않아요'))return;
-  const r=await callServer('serverDeleteMember',{role:SESSION.role,token:SESSION.token,team,name});if(!r||!r.success){toast((r&&r.error)||'삭제 실패','err');return;}toast(name+' 삭제');nvMemLoad(true);}
+  const r=await callServer('serverDeleteMember',{role:SESSION.role,token:SESSION.token,team,name});if(!r||!r.success){toast((r&&r.error)||'삭제 실패','err');return;}toast(name+' 삭제');nvMemLoad(true);loadData(true);}
 
 // ══ [v5.136] 리포트: 신규 · 이관 · 파이프라인(+컨택포인트) — 범위는 상단 본부·팀(·팀원) 선택 그대로 ══
 const RP={tab:'new',per:'m0',from:'',to:'',charts:[],data:null};
