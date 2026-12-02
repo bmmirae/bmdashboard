@@ -535,7 +535,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.5';
+const DASHBOARD_VERSION = 'v8.9.6';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -1292,8 +1292,8 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
   });
 
   // 지난주 이관 결과로 이번 주 콜미션 열외 (재귀 1단계로 제한)
-  // [v8.9.5] 월이 바뀌어도 적용: 지난주 주간 이관 200만 → 열외('week')
-  //          지난주가 전월이고 전월 300만 달성 → 당월 첫 주 열외('month') — 당월 이관목표 면제는 월이 바뀌면 무효
+  // [v8.9.6] 월이 바뀌어도 적용: 지난주(그 주 입력분만) 주간 이관 200만 → 이번 주 콜미션 열외
+  //          전월 월간 합계는 영향 없음(전월 1천만 면제만 예외)
   let prevWeekSalesAchievedMap = {};
   if (!skipExempt && offsetHint !== undefined && offsetHint > 0) {
     const prevRange = computeWeekRangeForOffset(offsetHint - 1);
@@ -1302,7 +1302,6 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
     const prevData = computeAgentDataForRange(prevRange.start, prevRange.end, offsetHint - 1, true);
     if (!crossMonth || crossAllowed) Object.keys(prevData).forEach(n => {
       if (prevData[n].salesPct >= 100) prevWeekSalesAchievedMap[n] = 'week';
-      else if (crossMonth && prevData[n].monthlyExempt) prevWeekSalesAchievedMap[n] = 'month';
     });
   }
 
@@ -1413,7 +1412,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       prevMonthTotal, prevMonthReverseTotal, prevMonthExempt,
       weekSalesCount: mySales.length, monthSalesCount: myMonthSales.length, newBigTransferCount,
       hasCallGoal, callPct, salesPct, callGoalExempt,
-      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : prevWeekSalesAchievedMap[name] === 'month' ? '전월 300만 달성' : '전주 이관 달성'),
+      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
       goalDays, elapsedGoalDays, projectedCallPct, preJoin: !!(JOIN_DATES[name] && weStr < JOIN_DATES[name]),
       callAchieved, realCallAchieved,
       salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt || teamMonthExempt, teamMonthExempt,
