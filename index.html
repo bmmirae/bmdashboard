@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.146</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.147</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.146</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.147</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -2764,6 +2764,7 @@ function _promoLoad(promo){const el=document.getElementById('promoContent');if(!
   el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.147] 팀원 DB·즐겨찾기: 가망도 버튼·놓친 재콜·정체 숫자를 고른 기간 안에서 세기 (기간 고르면 전체 = 표 건수) -->
 <!-- [v5.146] (서버 v5.39) '업데이트' 기준 = 첫콜·재콜·가망도 변경 (같은 DB 1번): 팀원 DB 날짜 기준 기본값 '업데이트' + 오늘·이번 주·이번 달·지난달·전체 버튼, 이번 달 업데이트 칸에 가망도 추가 -->
 <!-- [v5.145] 팀원 DB 요약: '이번 달 신규 · P인정' → '이번 달 업데이트' = 신규 + 재콜 (같은 DB는 1번 · 재콜은 DB 수), 누르면 표에서 그 DB만 -->
 <!-- [v5.144] 프로모션: 등록 목록에 "fit":"screen"이면 주소로 띄우고 화면 높이 고정 틀 안에서 스크롤 (독립 웹앱형 프로모션 — 12월 MIRAE OF LEGEND) -->
@@ -3304,7 +3305,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.146</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.147</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
@@ -3536,7 +3537,8 @@ function nvDbHtml(){
   }
   const open=NV.mem?'<button class="nv-link" onclick="openMemDash(\''+nvE(NV.mem).replace(/'/g,"\\'")+'\')">'+nvSvg('ext',14)+'사원 화면으로 열기</button>':'';
   const title=NV.q?'검색 결과':fav?'DB 즐겨찾기':'팀원 DB';
-  // 필터
+  // 필터 · [v5.147] 기간을 먼저 적용해서 가망도 버튼 숫자도 그 기간 기준
+  if(NV.df||NV.dt){base=NV.dk==='up'?base.filter(r=>nvUpdIn(r,NV.df,NV.dt)):base.filter(r=>{const d=NV.dk==='lc'?(r.lastContact||''):nvFc(r);return d&&(!NV.df||d>=NV.df)&&(!NV.dt||d<=NV.dt);});}
   const t=nvToday(),gc={};base.forEach(r=>{const g=nvGrp(r.grade);gc[g]=(gc[g]||0)+1;});
   const nMiss=base.filter(r=>r.missedRecallDate).length,nGap=base.filter(nvGap).length;
   const pill=(cls,on,fn,label,n)=>'<button class="nv-pill '+cls+(on?' on':'')+'" onclick="'+fn+'">'+label+(n!=null?' <b>'+n+'</b>':'')+'</button>';
@@ -3551,7 +3553,6 @@ function nvDbHtml(){
   if(NV.flag==='upd')rows=rows.filter(r=>nvUpdM(r));
   if(NV.flag==='gap')rows=rows.filter(nvGap);
   if(NV.flag==='new')rows=rows.filter(nvFavNew);
-  if(NV.df||NV.dt){rows=NV.dk==='up'?rows.filter(r=>nvUpdIn(r,NV.df,NV.dt)):rows.filter(r=>{const d=NV.dk==='lc'?(r.lastContact||''):nvFc(r);return d&&(!NV.df||d>=NV.df)&&(!NV.dt||d<=NV.dt);});}   // [v5.146] up=업데이트
   const key={grade:r=>nvRank(r.grade),co:r=>r.company||'',mem:r=>r.manager||'',fc:r=>nvFc(r),lc:r=>r.lastContact||'',next:r=>r.missedRecallDate?'0'+r.missedRecallDate:(r.nextRecallDate?'1'+r.nextRecallDate:'2'),cnt:r=>r.recallCnt||0,bud:r=>r.budget||0}[NV.sort];
   rows=rows.slice().sort(key?(a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*(NV.asc?1:-1);}:(a,b)=>nvRank(a.grade)-nvRank(b.grade)||String(b.lastContact||'').localeCompare(String(a.lastContact||''))||(b.budget||0)-(a.budget||0));
   NV.view=rows;
