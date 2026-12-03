@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.145</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.146</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.145</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.146</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -2764,6 +2764,7 @@ function _promoLoad(promo){const el=document.getElementById('promoContent');if(!
   el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.146] (서버 v5.39) '업데이트' 기준 = 첫콜·재콜·가망도 변경 (같은 DB 1번): 팀원 DB 날짜 기준 기본값 '업데이트' + 오늘·이번 주·이번 달·지난달·전체 버튼, 이번 달 업데이트 칸에 가망도 추가 -->
 <!-- [v5.145] 팀원 DB 요약: '이번 달 신규 · P인정' → '이번 달 업데이트' = 신규 + 재콜 (같은 DB는 1번 · 재콜은 DB 수), 누르면 표에서 그 DB만 -->
 <!-- [v5.144] 프로모션: 등록 목록에 "fit":"screen"이면 주소로 띄우고 화면 높이 고정 틀 안에서 스크롤 (독립 웹앱형 프로모션 — 12월 MIRAE OF LEGEND) -->
 <!-- [v5.143] (서버 v5.37) 로그인 유지: 서버가 '확실히 무효'라고 할 때만 유지키 삭제(일시 오류면 유지·재시도) · 인원 추가·수정·삭제 후 보드 바로 새로 불러오기 -->
@@ -3174,6 +3175,10 @@ body.nv-on #lov{display:none!important}
 .nv-ncm .i small{color:var(--t4);font-size:12px}.nv-ncm .i .t{flex:1;min-width:0;word-break:break-all}.nv-ncm .i .tm{white-space:nowrap}
 .nv-ncm .e{font-size:13px;color:var(--t3);padding:8px 0}
 .nv-ncm .f{display:flex;gap:6px;margin-top:10px}.nv-ncm .f input{flex:1;height:36px;border:1px solid var(--ln3);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--tx);font-size:14px}.nv-ncm .f input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
+.nv-qk{display:inline-flex;gap:4px;margin-left:6px;flex-wrap:wrap}
+.nv-qk button{height:34px;padding:0 12px;border:1px solid var(--ln3);background:var(--sf);border-radius:8px;font-size:13px;color:var(--t2);cursor:pointer;font-family:inherit}
+.nv-qk button:hover{background:var(--hv)}.nv-qk button.on{background:var(--tx);border-color:var(--tx);color:#fff;font-weight:600}
+body.nv-t-dark .nv-qk button.on{color:#0F1115}
 .nv-ntc.err{border-color:var(--red-l)}.nv-ntc.err .tt{color:var(--red)}.nv-ntc.err a{color:var(--ac)}
 #nvNtc:empty{display:none}
 .nv-sp{display:flex;align-items:flex-end;gap:1px;height:22px}
@@ -3248,7 +3253,7 @@ body.nv-on #coHist .ch-sec h4{font-size:16px}
 <script>
 // ═══ [v5.116] 새 부서장 화면 ═══
 // 팀장·본부장·센터장 같은 화면, 보는 범위만 다름 (로그인 범위 = scope). 데이터는 기존 로딩 그대로 사용(CURRENT_ROWS)
-const NV={talkTab:'',talkAll:false,fg:'',fmem:'',page:'home',ckLim:12,hk:'',hm:'',ht:'',hlim:50,ckTab:'need',bu:'',team:'',mem:'',g:'',flag:'',q:'',dk:'fc',df:'',dt:'',sort:'fc',asc:false,lim:100,view:[],mounted:[]};
+const NV={talkTab:'',talkAll:false,fg:'',fmem:'',page:'home',ckLim:12,hk:'',hm:'',ht:'',hlim:50,ckTab:'need',bu:'',team:'',mem:'',g:'',flag:'',q:'',dk:'up',df:'',dt:'',sort:'fc',asc:false,lim:100,view:[],mounted:[]};
 const NV_GO=['권한+브리핑','권한오픈','단기','장기','희망건','메일전송','단순재콜','미분류','이관완료'];
 const NV_GC={'권한+브리핑':['#FFF0E0','#9A4A00'],'권한오픈':['#E5F4F1','#1F6B5C'],'단기':['#E8ECFC','#2B3EBF'],'장기':['#EFEAFB','#5A3BB0'],'희망건':['#FBE8EF','#9C2955'],'메일전송':['#E6F2FA','#1E5F8C'],'단순재콜':['var(--mut)','var(--t2)'],'미분류':['var(--mut)','var(--t4)'],'이관완료':['var(--grn-s)','var(--grn)']};
 const NV_PROMO=['단기','장기','권한오픈','권한+브리핑'];
@@ -3299,7 +3304,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.145</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.146</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
@@ -3489,16 +3494,26 @@ function nvKpis(rows){
   let last='';rows.forEach(r=>{const m=String(r.mtime||'');if(m>last)last=m;});
   {const ra=nvRegOf([...new Set(rows.map(r=>r.manager))]);if((ra.lastAct||'')>last)last=ra.lastAct;}
   if(!last)rows.forEach(r=>{if((r.lastContact||'')>last)last=r.lastContact;});
-  let un=0,ur=0;rows.forEach(r=>{const u=nvUpdM(r);if(u==='n')un++;else if(u==='r')ur++;});   // [v5.145] 이번 달 업데이트
+  let un=0,ur=0,ug=0;rows.forEach(r=>{const u=nvUpdM(r);if(u==='n')un++;else if(u==='r')ur++;else if(u==='g')ug++;});   // [v5.145] 이번 달 업데이트 · [v5.146] 가망도
   const act=rows.filter(r=>NV_PROMO.includes(r.grade)).length,trf=rows.filter(r=>r.grade==='이관완료').length;   // 가망건 = 권한+브리핑·권한오픈·단기·장기 (사원 화면 기준)
   return '<div class="nv-kpis"><div class="nv-kpi"><div class="k" title="권한+브리핑 · 권한오픈 · 단기 · 장기">가망건</div><div class="v">'+act.toLocaleString()+' <small>/ 전체 DB '+rows.length.toLocaleString()+' · 이관완료 '+trf.toLocaleString()+'</small></div></div>'+
     '<div class="nv-kpi'+(miss?' red':'')+'"><div class="k">놓친 재콜</div><div class="v">'+miss+'</div></div>'+
     '<div class="nv-kpi clk'+(NV.regOpen?' on':'')+'" onclick="NV.regOpen=!NV.regOpen;nvRefreshDb()" title="눌러서 신규등록 시간대 보기"><div class="k">마지막 활동<span class="hint">'+(NV.regOpen?'▲ 접기':'▼ 등록 시간대')+'</span></div><div class="v" style="font-size:20px">'+nvAgo(last)+'</div></div>'+
-    '<div class="nv-kpi clk'+(NV.flag==='upd'?' on':'')+'" onclick="nvSetF(\'upd\')" title="이번 달(1일~오늘) 신규 + 재콜 기록이 생긴 DB · 같은 DB는 1번만 · 눌러서 표에서 보기"><div class="k">이번 달 업데이트<span class="hint">'+(NV.flag==='upd'?'▲ 해제':'▼ 표에서 보기')+'</span></div><div class="v">'+(un+ur).toLocaleString()+' <small>신규 '+un.toLocaleString()+' · 재콜 '+ur.toLocaleString()+'</small></div></div></div>';
+    '<div class="nv-kpi clk'+(NV.flag==='upd'?' on':'')+'" onclick="nvSetF(\'upd\')" title="이번 달(1일~오늘) 신규 · 재콜 기록 · 가망도 변경이 있는 DB · 같은 DB는 1번만(신규→재콜→가망도 순) · 눌러서 표에서 보기"><div class="k">이번 달 업데이트<span class="hint">'+(NV.flag==='upd'?'▲ 해제':'▼ 표에서 보기')+'</span></div><div class="v">'+(un+ur+ug).toLocaleString()+' <small>신규 '+un.toLocaleString()+' · 재콜 '+ur.toLocaleString()+' · 가망도 '+ug.toLocaleString()+'</small></div></div></div>';
 }
 /* [v5.145] 이번 달 업데이트 구분: 'n'=이번 달 첫콜(신규) · 'r'=이번 달 재콜 기록(신규 아닌 DB) · ''=해당 없음 */
-function nvUpdM(r){const t=nvToday(),ms=t.slice(0,8)+'01',f=nvFc(r);if(f&&f>=ms&&f<=t)return 'n';
-  return (r.recalls||[]).some(x=>{const d=normalizeDate(x.date);return d&&d>=ms&&d<=t;})?'r':'';
+/* [v5.146] 기간 바로 고르기: 오늘 · 이번 주(월~) · 이번 달 · 지난달 · 전체 */
+function nvQRange(k){const t=nvToday(),d=new Date(t+'T00:00:00'),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(k==='today')return[t,t];if(k==='week'){const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return[f(m),t];}
+  if(k==='month')return[t.slice(0,8)+'01',t];if(k==='prev'){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return[f(a),f(b)];}return['',''];}
+function nvQuick(k){const r=nvQRange(k);NV.df=r[0];NV.dt=r[1];NV.lim=100;nvRefreshDb();}
+function nvQuickHtml(){const cur=['today','week','month','prev'].find(k=>{const r=nvQRange(k);return NV.df===r[0]&&NV.dt===r[1];})||(!NV.df&&!NV.dt?'all':'');
+  return '<span class="nv-qk">'+[['today','오늘'],['week','이번 주'],['month','이번 달'],['prev','지난달'],['all','전체']].map(x=>'<button class="'+(cur===x[0]?'on':'')+'" onclick="nvQuick(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</span>';}
+function nvUpdM(r){const t=nvToday();return nvUpdIn(r,t.slice(0,8)+'01',t);}
+/* 기간 안 업데이트: 'n'=첫콜 · 'r'=재콜 기록 · 'g'=가망도 변경(서버 gcd, 최근 2달) · '' (같은 DB는 앞쪽 하나로) */
+function nvUpdIn(r,a,b){a=a||'0000-00-00';b=b||'9999-99-99';const f=nvFc(r);if(f&&f>=a&&f<=b)return 'n';
+  if((r.recalls||[]).some(x=>{const d=normalizeDate(x.date);return d&&d>=a&&d<=b;}))return 'r';
+  return (r.gcd||[]).some(d=>d>=a&&d<=b)?'g':'';
 }
 function nvDbHtml(){
   const fav=NV.page==='fav'&&!NV.q;
@@ -3536,7 +3551,7 @@ function nvDbHtml(){
   if(NV.flag==='upd')rows=rows.filter(r=>nvUpdM(r));
   if(NV.flag==='gap')rows=rows.filter(nvGap);
   if(NV.flag==='new')rows=rows.filter(nvFavNew);
-  if(NV.df||NV.dt){rows=rows.filter(r=>{const d=NV.dk==='lc'?(r.lastContact||''):nvFc(r);return d&&(!NV.df||d>=NV.df)&&(!NV.dt||d<=NV.dt);});}
+  if(NV.df||NV.dt){rows=NV.dk==='up'?rows.filter(r=>nvUpdIn(r,NV.df,NV.dt)):rows.filter(r=>{const d=NV.dk==='lc'?(r.lastContact||''):nvFc(r);return d&&(!NV.df||d>=NV.df)&&(!NV.dt||d<=NV.dt);});}   // [v5.146] up=업데이트
   const key={grade:r=>nvRank(r.grade),co:r=>r.company||'',mem:r=>r.manager||'',fc:r=>nvFc(r),lc:r=>r.lastContact||'',next:r=>r.missedRecallDate?'0'+r.missedRecallDate:(r.nextRecallDate?'1'+r.nextRecallDate:'2'),cnt:r=>r.recallCnt||0,bud:r=>r.budget||0}[NV.sort];
   rows=rows.slice().sort(key?(a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*(NV.asc?1:-1);}:(a,b)=>nvRank(a.grade)-nvRank(b.grade)||String(b.lastContact||'').localeCompare(String(a.lastContact||''))||(b.budget||0)-(a.budget||0));
   NV.view=rows;
@@ -3547,7 +3562,7 @@ function nvDbHtml(){
     :'<span style="margin-left:auto">'+rows.length.toLocaleString()+'건 · 즐겨찾기 <b class="nv-fav-n">'+nvFavRows().length+'</b>건</span><button class="nv-btn" onclick="nvGo(\'fav\')">즐겨찾기 보기</button>';
   return '<div class="nv-wrap"><div class="nv-h1"><h1>'+title+'</h1>'+(fav?'':chips+open)+'</div>'+(fav?gtabs+(favAll.length?'<div class="nv-h1">'+chips+'</div>':''):nvKpis(base)+(NV.regOpen&&!NV.q?nvRegPanel(NV.mem?[NV.mem]:[...new Set(nvMembersInSel().flatMap(g=>g.names))],NV.mem||NV.team||NV.bu||'전체'):''))+
     '<section class="nv-card"><div class="nv-fl">'+fl+'</div>'+
-    '<div class="nv-fl2"><select onchange="NV.dk=this.value;nvRefreshDb()" title="날짜 기준"><option value="fc"'+(NV.dk==='fc'?' selected':'')+'>첫콜</option><option value="lc"'+(NV.dk==='lc'?' selected':'')+'>마지막 컨택</option></select><input type="date" value="'+NV.df+'" onchange="NV.df=this.value;nvRefreshDb()"><span>~</span><input type="date" value="'+NV.dt+'" onchange="NV.dt=this.value;nvRefreshDb()">'+((NV.df||NV.dt)?'<button class="nv-btn" onclick="NV.df=NV.dt=\'\';nvRefreshDb()">기간 해제</button>':'')+
+    '<div class="nv-fl2"><select onchange="NV.dk=this.value;nvRefreshDb()" title="날짜 기준"><option value="up"'+(NV.dk==='up'?' selected':'')+' title="기간 안에 첫콜·재콜·가망도 변경이 있는 DB">업데이트 (첫콜·재콜·가망도)</option><option value="fc"'+(NV.dk==='fc'?' selected':'')+'>첫콜</option><option value="lc"'+(NV.dk==='lc'?' selected':'')+'>마지막 컨택</option></select><input type="date" value="'+NV.df+'" onchange="NV.df=this.value;nvRefreshDb()"><span>~</span><input type="date" value="'+NV.dt+'" onchange="NV.dt=this.value;nvRefreshDb()">'+nvQuickHtml()+
     tools+'</div>'+
     tbl+
     '<div class="nv-foot">'+(fav?'● 새 기록 = 넣은 뒤 새 통화·가망도 변경 (열어 보면 확인 처리) · ★ 해제는 종료 / 추적재시작 중 선택 · 엑셀 칸을 체크한 업체만 엑셀로 받아요':'☆를 누르면 DB 즐겨찾기에 모여요 · 줄을 누르면 업체 패널이 열려요 · 수정은 사원 화면에서')+(more?'<span style="margin-left:auto">'+more+'</span>':'')+'</div></section></div>';
