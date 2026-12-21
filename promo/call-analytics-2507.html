@@ -535,7 +535,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.7';
+const DASHBOARD_VERSION = 'v8.9.8';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -840,7 +840,8 @@ function computeWeekRange() {
 function updateWeekLabel() {
   const fmt = d => `${d.getMonth()+1}/${d.getDate()}`;
   const days = getWeekdayCount();
-  const label = `<strong>${fmt(STATE.weekStart)} ~ ${fmt(STATE.weekEnd)}</strong> (근무일 ${days}일)`;
+  const gd = WEEK_GOAL_DAYS_OVERRIDE[fmtDateStr(STATE.weekStart)];
+  const label = `<strong>${fmt(STATE.weekStart)} ~ ${fmt(STATE.weekEnd)}</strong> (근무일 ${days}일${gd ? ` · 목표 ${gd}일분` : ''})`;
   document.getElementById('weekLabel').innerHTML = label;
   const inputLabel = document.getElementById('weekLabelInput');
   if (inputLabel) inputLabel.innerHTML = label;
@@ -856,7 +857,9 @@ function getWeekdayCount() {
     const hd = String(h['날짜']).substring(0, 10);
     return hd >= wsStr && hd <= weStr;
   }).length;
-  return Math.max(0, diff - holidayCount);
+  let weekend = 0;
+  for (let d = new Date(STATE.weekStart); d <= STATE.weekEnd; d.setDate(d.getDate() + 1)) if (d.getDay() === 0 || d.getDay() === 6) weekend++;
+  return Math.max(0, diff - holidayCount - weekend); // [v8.9.8] 주말 제외
 }
 
 function getWeekDatesArray() {
@@ -1322,6 +1325,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
     rangeDates.forEach(d => {
       const ds = dateStr(d);
       const frac = elapsedFractionOfDay(ds);
+      if (d.getDay() === 0 || d.getDay() === 6) return; // [v8.9.8] 주말은 근무일 제외 (묶음주 대비)
       if (JOIN_DATES[name] && ds < JOIN_DATES[name]) return; // 입사 전 날짜는 근무일 제외
       if (holidaySet.has(ds)) {
         // 휴일은 전 인원 공통으로 근무일에서 제외. 단 그날 연차/반차를 낸 사람은 배지에는 그대로 표기(목표 계산엔 영향 없음)
@@ -1347,6 +1351,14 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
     const penaltyMin = myPenalty.reduce((sum, p) => sum + (Number(p['추가분']) || 0), 0);
     const penaltyRows = myPenalty.map(p => p['_row']);
 
+    // [v8.9.8] 목표 일수 고정 주: 회사 근무일(주말·휴일 제외) 대비 비례로 환산 (연차도 비례 차감)
+    if (WEEK_GOAL_DAYS_OVERRIDE[wsStr]) {
+      const baseDays = rangeDates.filter(x => x.getDay() !== 0 && x.getDay() !== 6 && !holidaySet.has(dateStr(x))).length;
+      if (baseDays > 0) {
+        const sc = WEEK_GOAL_DAYS_OVERRIDE[wsStr] / baseDays;
+        goalDays *= sc; elapsedGoalDays *= sc;
+      }
+    }
     const weekGoalMin = Math.max(0, dailyGoal * goalDays - customDeductMin + penaltyMin);
 
     const myCalls = weekCalls.filter(c => c['사원명'] === name);
@@ -1490,8 +1502,16 @@ function getWeekYearMonth(rangeStart) {
 // 나머지 날짜(9/23~27, 10/3~5, 10/9)는 "휴일" 탭에 등록해서 목표만 빠지고 실적은 그대로 잡히게 함.
 const MANUAL_WEEK_RANGES = {
   12: { start: new Date(2026, 8, 21), end: new Date(2026, 8, 30) },
-  13: { start: new Date(2026, 9, 1), end: new Date(2026, 9, 9) }
+  13: { start: new Date(2026, 9, 1), end: new Date(2026, 9, 9) },
+  24: { start: new Date(2026, 11, 21), end: new Date(2026, 11, 31) } // [v8.9.8] 연말 묶음주 (12/21~24 + 12/28~31, 근무 8일)
 };
+// [v8.9.8] 정상 주 재개 지점: offset ≥ from 이면 monday 기준 +7일 단위
+const RESUME_SEGMENTS = [
+  { from: 14, monday: new Date(2026, 9, 12) },
+  { from: 25, monday: new Date(2027, 0, 4) }
+];
+// [v8.9.8] 주별 목표 일수 고정 (주 시작일 기준). 연차 등은 비례 차감 (예: 8일 중 1일 연차 → 6×7/8)
+const WEEK_GOAL_DAYS_OVERRIDE = { '2026-12-21': 6 };
 const LAST_MANUAL_OFFSET = 13;
 const RESUME_MONDAY = new Date(2026, 9, 12); // 수동 지정 구간 다음 주부터는 10/12(월)부터 정상 5일 단위로 재개
 
@@ -1502,8 +1522,9 @@ function computeWeekRangeForOffset(offset) {
     return { start: new Date(r.start), end: new Date(r.end) };
   }
   if (offset > LAST_MANUAL_OFFSET) {
-    const mon = new Date(RESUME_MONDAY);
-    mon.setDate(mon.getDate() + (offset - LAST_MANUAL_OFFSET - 1) * 7);
+    const seg = RESUME_SEGMENTS.filter(x => offset >= x.from).pop();
+    const mon = new Date(seg.monday);
+    mon.setDate(mon.getDate() + (offset - seg.from) * 7);
     const fri = new Date(mon);
     fri.setDate(mon.getDate() + 4);
     return { start: mon, end: fri };
