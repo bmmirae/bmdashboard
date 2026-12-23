@@ -105,6 +105,7 @@
   [v1.17] (서버 s1.11) 저장 후 메모 확인을 느슨하게 (그 날짜에 메모가 있으면 정상)
   [v1.18] 나의 영업DB 📑 보고용: 줄마다 체크 → '보고용' 분류(이 브라우저에 사원별 저장), 보고용 칩으로 모아보기, 구글시트와 같은 열 구성 엑셀 다운로드(요약·보고 시트, 재콜 메모=셀 메모)
   [v1.19] 보고 엑셀: 제목 '가망건 보고', 작성·검토·승인 칸 삭제
+  [v1.35] 새로고침 안 먹히던 문제: 실패하면 어느 탭에서든 알림 줄 + [다시 시도](보던 데이터 유지) · 일시 오류 2초 뒤 1번 자동 재시도 · 45초 응답 없으면 중단 · 중복 클릭 잠금 · 늦게 온 이전 응답 무시 · 버튼 옆 마지막 갱신 시각
   [v1.34] (서버 s1.21 · code2 v5.40) 허브에서 넘어오면(#hub=입장권) 로그인 없이 바로 접속 · 같은 창 자동 재접속키는 이 창 것(m2_rtkd) 먼저
   [v1.33] 나의 영업DB 날짜 기준 기본값 '업데이트 (첫콜·재콜·가망도)' — 오늘·이번 주 등을 누르면 그 기간에 첫콜·재콜·가망도 변경이 있는 DB 모두 (같은 DB 1번)
   [v1.32] (서버 s1.20) 로그인 후 최소 하루 유지: '로그인 유지' 안 해도 하루짜리 자동 연장키를 이 창에 보관 → 6시간 세션이 끝나도 자동 재접속 (창 닫으면 끝)
@@ -539,6 +540,8 @@ td.nx-ed{cursor:pointer;}td.nx-ed:hover{background:#eef2ff;box-shadow:inset 0 0 
 .saving{position:fixed;right:24px;bottom:24px;background:#1e2130;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:60;}
 .loading{padding:40px;text-align:center;color:var(--text-sub);}
 .lg-opt{display:flex;justify-content:space-between;margin:-2px 0 12px;font-size:12.5px;color:#4b5260;}.lg-opt label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.rf-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#FDF3F3;color:#8F1F25;border-bottom:1px solid #F0C9CB;padding:8px 14px;font-size:13px;font-weight:600;}.rf-bar.hidden{display:none;}.rf-bar button{border:1px solid #B42D33;background:#B42D33;color:#fff;border-radius:7px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;}.rf-at{font-size:12px;color:var(--text-muted);white-space:nowrap;}.rf-at:empty{display:none;}#rfBtn:disabled{opacity:.55;cursor:default;}@media(max-width:640px){.rf-at{display:none;}}
+body.nv2-dark .rf-bar{background:#3A1E21;color:#FFC9CC;border-color:#5A2A2E;}
 .ld{position:fixed;left:0;right:0;top:0;bottom:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:150px 16px 0;background:rgba(244,246,252,.72);backdrop-filter:blur(1.5px);}
 .ld-card{background:#fff;border:1px solid #e3e6f3;border-radius:18px;box-shadow:0 18px 50px rgba(30,40,110,.16);padding:26px 30px 22px;width:520px;max-width:100%;text-align:center;}
 .ld-bar{height:4px;border-radius:4px;background:#eceffa;overflow:hidden;margin-bottom:18px;}.ld-bar i{display:block;height:100%;width:35%;border-radius:4px;background:linear-gradient(90deg,#5c6bc0,#3949ab);animation:ldb 1.3s ease-in-out infinite;}
@@ -1212,11 +1215,12 @@ body.nv2.nv2-dark .ext-frame{background:#fff;}
 <!-- 앱 -->
 <div id="appView" class="hidden">
   <div class="top">
+    <div id="rfBar" class="rf-bar hidden" role="alert"></div>
     <div id="testBanner" class="test-banner hidden">테스트 시트에 연결되어 있음 · 실제 업무 데이터 아님</div>
     <div class="hdr"><div class="top-in">
       <div class="logo" onclick="goHome()" style="cursor:pointer" title="오늘 할 일로"><img src="data:image/png;base64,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" alt="CI"></div>
-      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.34</span></h1>
-      <div class="who"><select id="hqPick" class="hbtn hidden" style="padding:5px 8px;" title="본부" onchange="pickFilter('hq',this.value)"></select><select id="teamPick" class="hbtn hidden" style="padding:5px 8px;" title="팀" onchange="pickFilter('team',this.value)"></select><select id="viewPick" class="hbtn hidden" style="padding:5px 10px;" title="볼 인원 선택" onchange="if(this.value)changeViewAs(this.value)"></select><button id="calcBtn" class="hbtn bell" onclick="openCalc(event)" title="계산기 (마크업·CPA 성과·ROAS·일예산)">🧮</button><button id="bellBtn" class="hbtn bell" onclick="toggleMenu('bell',event)" title="알림">🔔<i id="bellDot" class="sgdot hidden"></i></button><span class="um-wrap"><button id="whoName" class="user-chip" onclick="toggleMenu('user',event)"></button><div id="userMenu" class="hmenu hidden"></div></span><div id="bellMenu" class="hmenu bellm hidden"></div><button id="cmtBtn" class="hbtn hidden" onclick="openInbox()">💬 코멘트<i id="cmtDot" class="sgdot hidden"></i></button><button id="sgBtn" class="hbtn" onclick="openSg()" title="대시보드 수정·개선 건의">💡 수정건의<i id="sgDot" class="sgdot hidden"></i></button><a id="sheetLink" class="hbtn hidden" target="_blank" rel="noopener" style="text-decoration:none;" title="내 구글시트 새 창으로 열기">📄 내 구글시트</a><button class="hbtn" onclick="loadRows();loadBoard();sgCount()">새로고침</button><button class="hbtn" id="btnLogout" onclick="logout()">로그아웃</button></div>
+      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.35</span></h1>
+      <div class="who"><select id="hqPick" class="hbtn hidden" style="padding:5px 8px;" title="본부" onchange="pickFilter('hq',this.value)"></select><select id="teamPick" class="hbtn hidden" style="padding:5px 8px;" title="팀" onchange="pickFilter('team',this.value)"></select><select id="viewPick" class="hbtn hidden" style="padding:5px 10px;" title="볼 인원 선택" onchange="if(this.value)changeViewAs(this.value)"></select><button id="calcBtn" class="hbtn bell" onclick="openCalc(event)" title="계산기 (마크업·CPA 성과·ROAS·일예산)">🧮</button><button id="bellBtn" class="hbtn bell" onclick="toggleMenu('bell',event)" title="알림">🔔<i id="bellDot" class="sgdot hidden"></i></button><span class="um-wrap"><button id="whoName" class="user-chip" onclick="toggleMenu('user',event)"></button><div id="userMenu" class="hmenu hidden"></div></span><div id="bellMenu" class="hmenu bellm hidden"></div><button id="cmtBtn" class="hbtn hidden" onclick="openInbox()">💬 코멘트<i id="cmtDot" class="sgdot hidden"></i></button><button id="sgBtn" class="hbtn" onclick="openSg()" title="대시보드 수정·개선 건의">💡 수정건의<i id="sgDot" class="sgdot hidden"></i></button><a id="sheetLink" class="hbtn hidden" target="_blank" rel="noopener" style="text-decoration:none;" title="내 구글시트 새 창으로 열기">📄 내 구글시트</a><span id="rfAt" class="rf-at" title="마지막으로 데이터를 불러온 시각"></span><button class="hbtn" id="rfBtn" onclick="refreshRows()">새로고침</button><button class="hbtn" id="btnLogout" onclick="logout()">로그아웃</button></div>
     </div></div>
     <div class="tabs">
       <button class="tab tab-new" data-tab="new" onclick="switchTab('new')"><span class="plus">+</span>신규등록</button>
@@ -1271,19 +1275,22 @@ function apiUrl(){return store('m2_api')||DEFAULT_API_URL;}
 function setApiUrl(){const v=prompt('파일럿 Apps Script 웹앱 주소 (…/exec)',apiUrl()||'');if(v===null)return;store('m2_api',v.trim()||null);}
 
 // ── 서버 호출 (조회=GET, 저장=POST) ──────────────────────────────────
+const ROWS_TIMEOUT=45000;
 async function api(action,params,post){
   const url=apiUrl();
   if(!url)return{success:false,error:'서버 주소가 설정되지 않았습니다 (로그인 화면 하단 \'서버 주소 설정\')'};
   const p=Object.assign({token:S.token,role:S.role},(S.master||S.mgr)?{viewAs:S.viewAs}:{},params||{});
+  // [v1.35] 데이터 조회(rows)만 제한 시간 — 저장은 중간에 끊지 않음
+  const ac=action==='rows'&&window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),ROWS_TIMEOUT):0;
   try{
     const res=post
       ?await fetch(url,{method:'POST',body:JSON.stringify({action,params:p})})
-      :await fetch(url+'?action='+encodeURIComponent(action)+'&params='+encodeURIComponent(JSON.stringify(p)));
-    const j=await res.json();
+      :await fetch(url+'?action='+encodeURIComponent(action)+'&params='+encodeURIComponent(JSON.stringify(p)),ac?{signal:ac.signal}:{});
+    const j=await res.json();clearTimeout(tm);
     if(j&&j.expired&&!params?.__retry){const ok=await relogin();if(ok)return api(action,Object.assign({},params,{__retry:1}),post);logout(true);return j;}
     if(j&&j.celePending&&j.celePending.length)queueCele(j.celePending);
     return j;
-  }catch(e){return{success:false,net:true,error:'서버 연결 실패'+(post?' · 입력한 내용은 보관돼 있으니 잠시 후 다시 저장하세요':'')+' ('+e.message+')'};}
+  }catch(e){clearTimeout(tm);if(ac&&ac.signal.aborted)return{success:false,timeout:true,error:Math.round(ROWS_TIMEOUT/1000)+'초 동안 서버 응답 없음'};return{success:false,net:true,error:'서버 연결 실패'+(post?' · 입력한 내용은 보관돼 있으니 잠시 후 다시 저장하세요':'')+' ('+e.message+')'};}
 }
 function toast(msg,ms){const t=document.getElementById('savingToast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast._t);if(ms)toast._t=setTimeout(()=>t.classList.add('hidden'),ms);}
 function hideToast(){document.getElementById('savingToast').classList.add('hidden');}
@@ -1310,7 +1317,7 @@ function loginOk(r){
   sstore('m2_sess',JSON.stringify({token:r.token,role:r.role,name:r.name,testMode:r.testMode,master:S.master,mgr:S.mgr,members:S.members,minfo:S.minfo,viewAs:S.viewAs,ver:APP_VER}));
   enterApp(r.testMode);
 }
-function logout(expired){sstore('m2_sess',null);if(!expired){try{const k=rtkGet();if(k){rtkDel();api('forget',{rtk:k},true);}}catch(e){}}try{document.getElementById('bmWrap').classList.add('hidden');BB.view='';document.getElementById('cpCard').classList.add('hidden');clearTimeout(CP.timer);CP.timer=null;CP.active=[];CP.items=[];CP.winQ=[];CP.seenQ={};BB.celeQ=[];BB.confirmQ=[];BB.celeSeen={};SG.items=[];SG.imgs={};SG.unread=SG.open=0;sgDot();}catch(e){}if(AUTO_LOGIN&&expired){S.token='';doLogin();return;}S.token='';S.rows=[];closeCard();document.getElementById('appView').classList.add('hidden');showLogin();document.getElementById('lgPw').value='';if(expired)document.getElementById('lgErr').textContent='세션이 만료되어 다시 로그인이 필요합니다';}
+function logout(expired){RF.seq++;RF.at='';RF.who='';rfTime();rfBar('');rfBusy(false);ldHide();sstore('m2_sess',null);if(!expired){try{const k=rtkGet();if(k){rtkDel();api('forget',{rtk:k},true);}}catch(e){}}try{document.getElementById('bmWrap').classList.add('hidden');BB.view='';document.getElementById('cpCard').classList.add('hidden');clearTimeout(CP.timer);CP.timer=null;CP.active=[];CP.items=[];CP.winQ=[];CP.seenQ={};BB.celeQ=[];BB.confirmQ=[];BB.celeSeen={};SG.items=[];SG.imgs={};SG.unread=SG.open=0;sgDot();}catch(e){}if(AUTO_LOGIN&&expired){S.token='';doLogin();return;}S.token='';S.rows=[];closeCard();document.getElementById('appView').classList.add('hidden');showLogin();document.getElementById('lgPw').value='';if(expired)document.getElementById('lgErr').textContent='세션이 만료되어 다시 로그인이 필요합니다';}
 function enterApp(testMode){
   S.testMode=!!testMode;
   document.getElementById('loginView').classList.add('hidden');
@@ -1349,13 +1356,29 @@ function changeViewAs(v){S.viewAs=v;CMT.items=[];if(S.master||S.mgr)buildPick();
 // 엔터는 form 제출로 처리 (중복 로그인 방지)
 
 // ── 데이터 ────────────────────────────────────────────────────────
+// [v1.35] 새로고침 상태: 버튼 잠금 · 마지막 갱신 시각 · 실패 알림 줄
+const RF={seq:0,busy:false,at:'',who:''};
+function rfWho(){return S.role+'|'+((S.master||S.mgr)?S.viewAs:'');}
+function rfBusy(on){RF.busy=on;const b=document.getElementById('rfBtn');if(b){b.disabled=on;b.textContent=on?'불러오는 중…':'새로고침';}}
+function rfBar(msg){const el=document.getElementById('rfBar');if(!msg){el.classList.add('hidden');el.innerHTML='';return;}el.innerHTML='<span>⚠ '+esc(msg)+'</span><button onclick="refreshRows()">다시 시도</button>';el.classList.remove('hidden');}
+function rfTime(){const el=document.getElementById('rfAt');if(el)el.textContent=RF.at?RF.at+' 기준':'';}
+function refreshRows(){if(!RF.busy)loadRows();}
 async function loadRows(){
+  const seq=++RF.seq,who=rfWho();rfBar('');rfBusy(true);
+  if(RF.who!==who){RF.at='';rfTime();}
   if(!S.rows.length)document.getElementById('tabToday').innerHTML='<div class="stats">'+'<div class="skel" style="height:68px"></div>'.repeat(4)+'</div><div class="skel" style="height:260px;margin-bottom:14px"></div><div class="skel" style="height:160px"></div>';
   ldShow();const T0=Date.now();
-  const r=await api('rows',{});
-  ldHide();
+  let r=await api('rows',{});
+  if(seq!==RF.seq)return;   // 그사이 새로 부른 조회가 있으면 이 응답은 버림
+  if(S.token&&(!r||!r.success)&&!(r&&(r.expired||r.timeout))){await new Promise(z=>setTimeout(z,2000));if(seq!==RF.seq)return;if(S.token)r=await api('rows',{});if(seq!==RF.seq)return;}
+  ldHide();rfBusy(false);
+  if(!S.token)return;   // 로그아웃됨
   if(r&&r.t){S.loadT=Object.assign({client:Date.now()-T0},r.t);console.log('[불러오기 ms]',S.loadT);}
-  if(!r.success){document.getElementById('tabToday').innerHTML='<div class="empty">'+esc(r.error||'불러오기 실패')+'</div>';return;}
+  if(!r||!r.success){
+    const why=(r&&r.error)||'불러오기 실패',keep=RF.who===who&&!!RF.at;
+    if(!keep){S.rows=[];S.history=[];try{if(S.today)renderAll();}catch(e){}document.getElementById('tabToday').innerHTML='<div class="empty">'+esc(why)+'</div>';}   // 다른 인원으로 바꾸다 실패 → 이전 인원 데이터 지움
+    rfBar('새로고침 실패'+(keep?' · '+RF.at+' 데이터를 보는 중':'')+' ('+why+')');return;}
+  {const d=new Date();RF.at=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');RF.who=who;rfTime();}
   {const sl=document.getElementById('sheetLink');if(r.sheetUrl){sl.href=r.sheetUrl;sl.textContent='📄 '+(r.masterView?(r.viewAs||'')+' 구글시트':'내 구글시트');sl.classList.remove('hidden');}else sl.classList.add('hidden');}S.rows=r.compact?r.rows.map(fillRow):r.rows;S.today=r.today;S.grades=r.grades;S.readOnly=!!r.readOnly||S.mgr;/* master는 버튼 전부 보임 · 사원 시트 저장은 서버에서 막힘 */if(r.history)S.history=r.history;else{if(S.histFor!==(S.viewAs||S.name))S.history=[];loadHist();}
   const tb=document.getElementById('testBanner');
   if(S.mgr){tb.textContent='부서장 보기 · '+(r.viewAs||S.viewAs)+' 데이터 · 보기 전용 (업체 카드에서 코멘트 남기기 가능)';tb.classList.remove('hidden');}
