@@ -105,6 +105,7 @@
   [v1.17] (서버 s1.11) 저장 후 메모 확인을 느슨하게 (그 날짜에 메모가 있으면 정상)
   [v1.18] 나의 영업DB 📑 보고용: 줄마다 체크 → '보고용' 분류(이 브라우저에 사원별 저장), 보고용 칩으로 모아보기, 구글시트와 같은 열 구성 엑셀 다운로드(요약·보고 시트, 재콜 메모=셀 메모)
   [v1.19] 보고 엑셀: 제목 '가망건 보고', 작성·검토·승인 칸 삭제
+  [v1.36] 연락처 여러 개: 시트 K열 한 칸에 '번호(구분) / 번호(구분)' (첫콜·직통·개인·기타, 최대 5개, 맨 앞 = 대표) · 카드·통화 기록 창·나의 영업DB에서 추가 · 신규등록 구분 선택 · 이어서 기록 때 새 번호도 추가
   [v1.35] 새로고침 안 먹히던 문제: 실패하면 어느 탭에서든 알림 줄 + [다시 시도](보던 데이터 유지) · 일시 오류 2초 뒤 1번 자동 재시도 · 45초 응답 없으면 중단 · 중복 클릭 잠금 · 늦게 온 이전 응답 무시 · 버튼 옆 마지막 갱신 시각
   [v1.34] (서버 s1.21 · code2 v5.40) 허브에서 넘어오면(#hub=입장권) 로그인 없이 바로 접속 · 같은 창 자동 재접속키는 이 창 것(m2_rtkd) 먼저
   [v1.33] 나의 영업DB 날짜 기준 기본값 '업데이트 (첫콜·재콜·가망도)' — 오늘·이번 주 등을 누르면 그 기간에 첫콜·재콜·가망도 변경이 있는 DB 모두 (같은 DB 1번)
@@ -194,7 +195,7 @@ select.hbtn option,select.hbtn optgroup{color:#1f2547;background:#fff;}select.hb
 .snip .scopy{flex-shrink:0;padding:4px 8px;}
 @media (max-width:1100px){.snips{grid-template-columns:repeat(2,1fr);}}
 /* 오늘 할 일 처리 목록 */
-.thead,.tmain{display:grid;grid-template-columns:120px minmax(130px,1.2fr) 160px 90px minmax(180px,2.4fr) 140px 70px 230px;gap:10px;align-items:center;}
+.thead,.tmain{display:grid;grid-template-columns:120px minmax(130px,1.2fr) 184px 90px minmax(180px,2.4fr) 140px 70px 230px;gap:10px;align-items:center;}
 .thead{padding:8px 14px;font-size:11px;color:var(--text-muted);font-weight:700;border-bottom:1px solid var(--surface2);background:var(--surface2);}
 .trow{border-bottom:1px solid var(--surface2);}
 .trow:last-child{border-bottom:none;}
@@ -542,6 +543,18 @@ td.nx-ed{cursor:pointer;}td.nx-ed:hover{background:#eef2ff;box-shadow:inset 0 0 
 .lg-opt{display:flex;justify-content:space-between;margin:-2px 0 12px;font-size:12.5px;color:#4b5260;}.lg-opt label{display:flex;align-items:center;gap:5px;cursor:pointer;}
 .rf-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#FDF3F3;color:#8F1F25;border-bottom:1px solid #F0C9CB;padding:8px 14px;font-size:13px;font-weight:600;}.rf-bar.hidden{display:none;}.rf-bar button{border:1px solid #B42D33;background:#B42D33;color:#fff;border-radius:7px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;}.rf-at{font-size:12px;color:var(--text-muted);white-space:nowrap;}.rf-at:empty{display:none;}#rfBtn:disabled{opacity:.55;cursor:default;}@media(max-width:640px){.rf-at{display:none;}}
 body.nv2-dark .rf-bar{background:#3A1E21;color:#FFC9CC;border-color:#5A2A2E;}
+.ph-b{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-variant-numeric:tabular-nums;}.ph-i{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}.ph-i a{color:inherit;text-decoration:none;}.ph-i a:hover{text-decoration:underline;}.ph-i.main a{font-weight:700;}
+.ph-l{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:#EFF1F4;color:#4A4F5C;}.ph-l.d{background:#E7F5EC;color:#22663D;}.ph-l.f{background:#F1ECFB;color:#5A3BB0;}
+.ph-n{border:0;border-radius:9px;background:#E8ECFC;color:#2B3EBF;font-size:11px;font-weight:700;padding:1px 7px;margin-left:4px;cursor:pointer;}
+.ph-star{border:0;background:none;cursor:pointer;color:#8A8F9C;font-size:14px;padding:0 1px;line-height:1;}.ph-star.on{color:#D08A00;cursor:default;}
+.ph-add{border:1px dashed #8A93E8;background:none;color:#2B3EBF;border-radius:7px;font-size:12px;font-weight:600;padding:3px 9px;cursor:pointer;white-space:nowrap;}
+.ph-ov{position:fixed;inset:0;z-index:400;background:rgba(15,20,40,.38);display:flex;align-items:center;justify-content:center;padding:16px;}
+.ph-box{background:var(--surface,#fff);color:var(--text);border-radius:14px;width:470px;max-width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);}.ph-box h3{margin:0 0 3px;font-size:16px;}.ph-box .hint{margin-bottom:12px;}
+.ph-r{display:flex;gap:6px;align-items:center;margin-bottom:8px;}.ph-r input{flex:1;min-width:0;}.ph-r select{width:82px;flex:none;}.ph-r .ph-star{font-size:20px;width:28px;}.ph-r .x{border:0;background:none;color:var(--text-muted);cursor:pointer;font-size:15px;padding:4px 6px;}
+.ph-f{display:flex;gap:8px;margin-top:14px;}.ph-f .primary{margin-left:auto;}
+.nph{display:flex;flex-direction:column-reverse;gap:6px;}.nph select,.nph input{width:100%;}
+.ph-cp{border:0;background:none;cursor:pointer;font-size:12px;padding:0 1px;margin:0;opacity:.6;}.ph-cp:hover{opacity:1;}.tph .ph-n{margin-left:2px;padding:1px 5px;}
+body.nv2-dark .ph-l,body.nv2-gray.nv2-dark .ph-l{background:#2A2E37;color:#C4C8D1;}body.nv2-dark .ph-l.d{background:#1C3A28;color:#9BDDB4;}body.nv2-dark .ph-l.f{background:#33294D;color:#CDBBF7;}body.nv2-dark .ph-n{background:#2B3157;color:#BFC5FF;}body.nv2-dark .ph-add{color:#A9B0FF;}
 .ld{position:fixed;left:0;right:0;top:0;bottom:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:150px 16px 0;background:rgba(244,246,252,.72);backdrop-filter:blur(1.5px);}
 .ld-card{background:#fff;border:1px solid #e3e6f3;border-radius:18px;box-shadow:0 18px 50px rgba(30,40,110,.16);padding:26px 30px 22px;width:520px;max-width:100%;text-align:center;}
 .ld-bar{height:4px;border-radius:4px;background:#eceffa;overflow:hidden;margin-bottom:18px;}.ld-bar i{display:block;height:100%;width:35%;border-radius:4px;background:linear-gradient(90deg,#5c6bc0,#3949ab);animation:ldb 1.3s ease-in-out infinite;}
@@ -998,7 +1011,7 @@ body.nv2 .stat.red{border-color:#F1C9CB;background:#FDF3F3;}body.nv2 .stat.red .
 body.nv2 .stat .goal-mini{margin-top:4px;}
 body.nv2 .sec.k-red{border-left:4px solid #B42D33;}body.nv2 .sec.k-red .sec-h h3{color:#B42D33;}
 body.nv2 .sec.k-amb{border-left:4px solid #C98A1B;}body.nv2 .sec.k-amb .sec-h h3{color:#8A5208;}
-body.nv2 .thead,body.nv2 .tmain{grid-template-columns:110px minmax(150px,1.4fr) 160px 80px minmax(200px,2.6fr) 140px 80px 210px;}
+body.nv2 .thead,body.nv2 .tmain{grid-template-columns:110px minmax(150px,1.4fr) 184px 80px minmax(200px,2.6fr) 140px 80px 210px;}
 body.nv2 .thead{font-size:13px;font-weight:500;color:var(--t3);background:var(--surface2);border-bottom:1px solid var(--ln);padding:10px 16px;}
 body.nv2 .tmain{font-size:14px;padding:10px 16px;}body.nv2 .trow{border-bottom-color:var(--ln2);}
 body.nv2 .tco{font-weight:600;font-size:15px;}body.nv2 .tkw{font-size:12.5px;color:var(--t3);}
@@ -1219,7 +1232,7 @@ body.nv2.nv2-dark .ext-frame{background:#fff;}
     <div id="testBanner" class="test-banner hidden">테스트 시트에 연결되어 있음 · 실제 업무 데이터 아님</div>
     <div class="hdr"><div class="top-in">
       <div class="logo" onclick="goHome()" style="cursor:pointer" title="오늘 할 일로"><img src="data:image/png;base64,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" alt="CI"></div>
-      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.35</span></h1>
+      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.36</span></h1>
       <div class="who"><select id="hqPick" class="hbtn hidden" style="padding:5px 8px;" title="본부" onchange="pickFilter('hq',this.value)"></select><select id="teamPick" class="hbtn hidden" style="padding:5px 8px;" title="팀" onchange="pickFilter('team',this.value)"></select><select id="viewPick" class="hbtn hidden" style="padding:5px 10px;" title="볼 인원 선택" onchange="if(this.value)changeViewAs(this.value)"></select><button id="calcBtn" class="hbtn bell" onclick="openCalc(event)" title="계산기 (마크업·CPA 성과·ROAS·일예산)">🧮</button><button id="bellBtn" class="hbtn bell" onclick="toggleMenu('bell',event)" title="알림">🔔<i id="bellDot" class="sgdot hidden"></i></button><span class="um-wrap"><button id="whoName" class="user-chip" onclick="toggleMenu('user',event)"></button><div id="userMenu" class="hmenu hidden"></div></span><div id="bellMenu" class="hmenu bellm hidden"></div><button id="cmtBtn" class="hbtn hidden" onclick="openInbox()">💬 코멘트<i id="cmtDot" class="sgdot hidden"></i></button><button id="sgBtn" class="hbtn" onclick="openSg()" title="대시보드 수정·개선 건의">💡 수정건의<i id="sgDot" class="sgdot hidden"></i></button><a id="sheetLink" class="hbtn hidden" target="_blank" rel="noopener" style="text-decoration:none;" title="내 구글시트 새 창으로 열기">📄 내 구글시트</a><span id="rfAt" class="rf-at" title="마지막으로 데이터를 불러온 시각"></span><button class="hbtn" id="rfBtn" onclick="refreshRows()">새로고침</button><button class="hbtn" id="btnLogout" onclick="logout()">로그아웃</button></div>
     </div></div>
     <div class="tabs">
@@ -1422,7 +1435,7 @@ function derive(r){
   const inactive=INACTIVE_GRADES.includes(r.grade)||gradeGroup(r.grade)==='미분류';   // 빈칸·선택없음(미분류)도 진행 중 아님
   const monthStart=t.slice(0,8)+'01';
   const promoMissing=(isYmd(r.firstCall)&&r.firstCall>=monthStart&&PROMO_GRADES.includes(r.grade))
-    ?[!r.budgetNum&&'예산',!r.advertiserManager&&'담당자명',!r.phone&&'직통연락처',!r.email&&'이메일'].filter(Boolean):[];
+    ?[!r.budgetNum&&'예산',!r.advertiserManager&&'담당자명',!r.phone&&'연락처',!r.email&&'이메일'].filter(Boolean):[];
   // 평균 재콜 간격: 첫콜 → 재콜들(오늘까지) 날짜 사이 간격의 평균
   const flow=[...new Set([isYmd(r.firstCall)?r.firstCall:null].concat(past.map(x=>x.date)).filter(Boolean))].sort();
   const gaps=[];for(let i=1;i<flow.length;i++){const g=diffDays(flow[i-1],flow[i]);if(g>0)gaps.push(g);}
@@ -1599,7 +1612,7 @@ function taskRow(r,opt){
     '<div class="tmain" onclick="rowOpen(event,\''+id+'\')">'+
       (S.readOnly?'<span class="tgrade" style="cursor:default">'+gradeBadge(r.grade)+'</span>':'<span class="tgrade" title="눌러서 가망도 변경" onclick="gradePick(\''+id+'\',this)">'+gradeBadge(r.grade)+'<span class="caret">▾</span></span>')+
       '<span class="tco" title="업체 카드 열기">'+esc(r.company)+(opt&&opt.missed?' <span class="chip danger">'+fmtD(d.missed)+' 예정</span>':'')+(opt&&opt.gap?' <span class="chip '+(d.gapWarn==='high'?'warn':'')+'" style="'+(d.gapWarn==='high'?'':'background:#fff3c4;color:#8a6d00')+'" title="평균 '+d.avgGap+'일 간격">'+d.since+'일째 · 평균 '+d.avgGap+'일</span>':'')+(r.keyword||r.rank?'<span class="tkw">'+kwHtml(r)+'</span>':'')+'</span>'+
-      '<span class="tph">'+(r.phone?esc(r.phone)+' <button class="btn sm cp" title="연락처 복사" data-v="'+esc(r.phone)+'" onclick="copyText(this.dataset.v)">📋</button>':'<span class="muted">-</span>')+'</span>'+
+      '<span class="tph">'+phBox(r,'today')+'</span>'+
       '<span class="tmgr" title="담당자명">'+(r.advertiserManager?esc(r.advertiserManager):'<span class="muted">-</span>')+'</span>'+
       '<span class="tmemo" title="'+esc(lm?lm.text:'')+'">'+memo+'</span>'+
       '<span class="tcnt">재콜 '+d.recallCnt+'회'+(isYmd(r.firstCall)?' · 첫콜 '+diffDays(r.firstCall,t)+'일':'')+'</span>'+
@@ -1618,7 +1631,7 @@ function openDone(id,boxId){
   box.innerHTML='<div class="dform"><input id="dMemo" class="inp" data-draft="done_'+esc(id)+'" placeholder="통화 내용 (필수)" onkeydown="if(event.key===\'Enter\')saveDone(\''+esc(id)+'\')">'+
     '<div class="dnext"><span class="hint">다음 재콜</span><input id="dNext" class="inp" type="date" min="'+addDays(t,1)+'" onchange="syncQuick(\'d\',this.value)">'+quickDates('d','dNext',null,true)+'</div>'+
     '<div class="dgrade"><span class="hint">가망도</span><select id="dGrade" class="inp">'+gradeOptions(r.grade,!r.grade)+'</select></div>'+
-    '<button class="btn primary" onclick="saveDone(\''+esc(id)+'\')">저장</button><button class="btn" onclick="closeExp()">취소</button></div>';
+    '<button class="ph-add" title="통화 중 받은 번호 추가 (기존 번호는 그대로)" onclick="phOpen(\''+esc(id)+'\',true)">+ 번호추가</button><button class="btn primary" onclick="saveDone(\''+esc(id)+'\')">저장</button><button class="btn" onclick="closeExp()">취소</button></div>';
   box.classList.remove('hidden');restoreDrafts(box);document.getElementById('dMemo').focus();
 }
 // ── 되돌리기 바: 저장 직후 10초 동안 [되돌리기] (서버 pilot.gs p0.15 이상) ──
@@ -1715,7 +1728,7 @@ function renderToday(){
   const weekPlans=S.rows.filter(r=>{const d=derive(r);return !d.inactive&&d.next>t&&d.next<=weekEnd;}).length;
   const newToday=S.rows.filter(r=>r.firstCall===t).length;
   const total=pending.length+done.length,pct=total?Math.round(done.length/total*100):0;
-  const head='<div class="thead"><span>가망도</span><span>업체명</span><span>직통연락처</span><span>담당자</span><span>최근 메모</span><span>재콜 · 경과</span><span>예산</span><span></span></div>';
+  const head='<div class="thead"><span>가망도</span><span>업체명</span><span>연락처</span><span>담당자</span><span>최근 메모</span><span>재콜 · 경과</span><span>예산</span><span></span></div>';
   const list=(arr,opt)=>arr.length?head+arr.map(r=>taskRow(r,opt)).join(''):'<div class="empty">없음</div>';
   const doneRows=done.map(r=>{const today=r.recalls.filter(x=>x.date===t);const memos=today.map(x=>x.memo).filter(Boolean);
     const lab=today.length?(memos.length&&memos.every(m=>/^부재/.test(m))?'<span class="chip warn">부재</span>':'<span class="chip ok">완료</span>'):'<span class="chip plan">미룸 → '+fmtD(pp[r.id])+'</span>';
@@ -1849,7 +1862,7 @@ function renderDb(){
   const df=S.dbDate,dateOf=r=>df.field==='last'?derive(r).lastContact:(isYmd(r.firstCall)?r.firstCall:'');
   const upd=df.field==='up'&&(df.from||df.to);   // [v1.33] 업데이트 = 첫콜·재콜·가망도 변경 중 하나라도 기간 안
   const base=S.rows.filter(r=>{
-    if(q&&![r.company,r.phone,r.keyword,r.advertiserManager].join(' ').toLowerCase().includes(q))return false;
+    if(q&&![r.company,r.phone,r.keyword,r.advertiserManager].join(' ').toLowerCase().includes(q)&&!(/^[\d\s-]{4,}$/.test(q)&&phParse(r.phone).some(x=>phDigits(x.num).includes(phDigits(q)))))return false;
     if(upd){if(!updIn(r,df.from,df.to))return false;}
     else if(df.from||df.to){const dt=dateOf(r);if(!dt)return false;if(df.from&&dt<df.from)return false;if(df.to&&dt>df.to)return false;}
     return true;
@@ -1861,7 +1874,7 @@ function renderDb(){
     const fc=x=>isYmd(x.r.firstCall)?x.r.firstCall:'';
     list.sort((a,b)=>fc(b).localeCompare(fc(a))||gradeRank(a.r.grade)-gradeRank(b.r.grade)||(a.d.next&&b.d.next?a.d.next.localeCompare(b.d.next):a.d.next?-1:b.d.next?1:0)||b.r.rowNum-a.r.rowNum);
   }else{
-    const val=({grade:x=>gradeRank(x.r.grade),company:x=>x.r.company||null,keyword:x=>x.r.keyword||null,phone:x=>x.r.phone?String(x.r.phone).replace(/\D/g,''):null,firstCall:x=>isYmd(x.r.firstCall)?x.r.firstCall:null,lastContact:x=>x.d.lastContact||null,next:x=>x.d.next||null,recall:x=>x.d.recallCnt,avg:x=>x.d.avgGap||null,budget:x=>budgetMan(x.r.budget)})[sk];
+    const val=({grade:x=>gradeRank(x.r.grade),company:x=>x.r.company||null,keyword:x=>x.r.keyword||null,phone:x=>phDigits(phMain(x.r.phone))||null,firstCall:x=>isYmd(x.r.firstCall)?x.r.firstCall:null,lastContact:x=>x.d.lastContact||null,next:x=>x.d.next||null,recall:x=>x.d.recallCnt,avg:x=>x.d.avgGap||null,budget:x=>budgetMan(x.r.budget)})[sk];
     list.sort((a,b)=>{const va=val(a),vb=val(b);if(va===null&&vb===null)return 0;if(va===null)return 1;if(vb===null)return -1;   // 빈 값은 항상 맨 아래
       return (typeof va==='number'?va-vb:String(va).localeCompare(String(vb),'ko'))*dir;});
   }
@@ -1885,7 +1898,7 @@ function renderDb(){
   document.getElementById('dbFilterChip').innerHTML=(S.dbFilter!=='전체'?'<span class="chip plan" style="font-size:12px;padding:4px 10px;">'+esc(S.dbFilter)+' 필터 중 · <a href="#" onclick="S.dbFilter=\'전체\';renderDb();return false;">해제</a></span>':'');
   document.getElementById('dbCount').textContent=list.length+'건';
   document.getElementById('dbTable').innerHTML='<div class="sec"><table class="list"><thead><tr><th class="br-c" title="보고용 담기 (보이는 것 전체)"><input type="checkbox" onclick="brAll(this.checked)" '+(shown.length&&shown.every(x=>brs.has(brKey(x.r)))?'checked':'')+'></th>'+sortTh('grade','가망도')+sortTh('company','업체명')+sortTh('keyword','키워드 · 순위','hide-m')+sortTh('phone','연락처','hide-m')+sortTh('firstCall','첫콜','hide-m')+sortTh('lastContact','마지막 컨택')+sortTh('next','다음 재콜')+sortTh('recall','재콜','hide-m')+sortTh('avg','평균 간격','hide-m')+sortTh('budget','예산','hide-m')+'</tr></thead><tbody>'+
-    (list.length?shown.map(({r,d})=>'<tr class="r'+(brs.has(brKey(r))?' br-on':'')+'" onclick="openCard(\''+esc(r.id)+'\')"><td class="br-c" onclick="event.stopPropagation()"><input type="checkbox" '+(brs.has(brKey(r))?'checked':'')+' data-k="'+esc(brKey(r))+'" onchange="brToggle(this.dataset.k,this.checked,this)"></td><td>'+gradeBadge(r.grade)+'</td><td><b>'+esc(r.company)+'</b>'+(d.promoMissing.length?'<span class="chip warn">신규P 미인정</span>':'')+'</td><td class="hide-m kwc">'+kwHtml(r)+'</td><td class="hide-m tel-c" onclick="event.stopPropagation()">'+(r.phone?'<a href="tel:'+esc(String(r.phone).replace(/[^0-9+]/g,''))+'">'+esc(r.phone)+'</a><button class="tel-cp" title="번호 복사" onclick="copyText(\''+esc(r.phone)+'\')">📋</button>':'<span class="muted">-</span>')+'</td><td class="hide-m">'+fmtD(r.firstCall)+'</td><td class="lc-cell'+(d.gapWarn?' gw-'+d.gapWarn:'')+'">'+(d.lastContact?'<div class="lc-date">'+fmtD(d.lastContact)+' <span class="lc-ago">('+d.since+'일 전)</span>'+(d.gapWarn?' <span class="gw-chip" title="평균 재콜 간격 '+d.avgGap+'일보다 '+(Math.round((d.since-d.avgGap)*10)/10)+'일 더 지남">'+(d.gapWarn==='high'?'⚠ 평소 간격 2배 초과':'평소보다 늦어짐')+'</span>':'')+'</div>'+(d.lastMemoObj?'<div class="lc-memo" title="'+esc(d.lastMemoObj.memo)+'">'+(d.lastMemoObj.date!==d.lastContact?'<span class="muted">'+(parseYmd(d.lastMemoObj.date).getMonth()+1)+'/'+parseYmd(d.lastMemoObj.date).getDate()+'</span> ':'')+esc(d.lastMemoObj.memo)+'</div>':(r.content?'<div class="lc-memo" title="'+esc(r.content)+'"><span class="chip" style="background:var(--purple-soft);color:var(--purple);margin:0 4px 0 0">첫콜</span>'+esc(r.content)+'</div>':'<div class="lc-memo muted">메모 없음</div>')):'-')+'</td><td'+(S.readOnly?'':' class="nx-ed" title="눌러서 재콜예정일 변경" onclick="event.stopPropagation();openNextPop(\''+esc(r.id)+'\',this)"')+'>'+(d.missed?'<span class="chip danger">'+fmtD(d.next)+' 놓침</span>':(d.next?'<span class="chip '+(d.next===t?(NV2?'plan':'danger'):(d.next<t?'':(NV2?'fut':'plan')))+'">'+fmtD(d.next)+(NV2&&d.next===t?' · 오늘':'')+'</span>':'<span class="muted">-</span>'))+'</td><td class="hide-m" title="'+esc(d.flow.map(x=>{const p=parseYmd(x);return (p.getMonth()+1)+'/'+p.getDate();}).join(' → '))+'">'+d.recallCnt+'회</td><td class="hide-m">'+(d.avgGap?d.avgGap+'일':'<span class="muted">-</span>')+'</td><td class="hide-m">'+(r.budget?esc(fmtBudget(r.budget)):'<span class="muted">-</span>')+'</td></tr>').join(''):'<tr><td colspan="11" class="empty">해당 건 없음</td></tr>')+
+    (list.length?shown.map(({r,d})=>'<tr class="r'+(brs.has(brKey(r))?' br-on':'')+'" onclick="openCard(\''+esc(r.id)+'\')"><td class="br-c" onclick="event.stopPropagation()"><input type="checkbox" '+(brs.has(brKey(r))?'checked':'')+' data-k="'+esc(brKey(r))+'" onchange="brToggle(this.dataset.k,this.checked,this)"></td><td>'+gradeBadge(r.grade)+'</td><td><b>'+esc(r.company)+'</b>'+(d.promoMissing.length?'<span class="chip warn">신규P 미인정</span>':'')+'</td><td class="hide-m kwc">'+kwHtml(r)+'</td><td class="hide-m tel-c" onclick="event.stopPropagation()">'+phBox(r,'cell')+'</td><td class="hide-m">'+fmtD(r.firstCall)+'</td><td class="lc-cell'+(d.gapWarn?' gw-'+d.gapWarn:'')+'">'+(d.lastContact?'<div class="lc-date">'+fmtD(d.lastContact)+' <span class="lc-ago">('+d.since+'일 전)</span>'+(d.gapWarn?' <span class="gw-chip" title="평균 재콜 간격 '+d.avgGap+'일보다 '+(Math.round((d.since-d.avgGap)*10)/10)+'일 더 지남">'+(d.gapWarn==='high'?'⚠ 평소 간격 2배 초과':'평소보다 늦어짐')+'</span>':'')+'</div>'+(d.lastMemoObj?'<div class="lc-memo" title="'+esc(d.lastMemoObj.memo)+'">'+(d.lastMemoObj.date!==d.lastContact?'<span class="muted">'+(parseYmd(d.lastMemoObj.date).getMonth()+1)+'/'+parseYmd(d.lastMemoObj.date).getDate()+'</span> ':'')+esc(d.lastMemoObj.memo)+'</div>':(r.content?'<div class="lc-memo" title="'+esc(r.content)+'"><span class="chip" style="background:var(--purple-soft);color:var(--purple);margin:0 4px 0 0">첫콜</span>'+esc(r.content)+'</div>':'<div class="lc-memo muted">메모 없음</div>')):'-')+'</td><td'+(S.readOnly?'':' class="nx-ed" title="눌러서 재콜예정일 변경" onclick="event.stopPropagation();openNextPop(\''+esc(r.id)+'\',this)"')+'>'+(d.missed?'<span class="chip danger">'+fmtD(d.next)+' 놓침</span>':(d.next?'<span class="chip '+(d.next===t?(NV2?'plan':'danger'):(d.next<t?'':(NV2?'fut':'plan')))+'">'+fmtD(d.next)+(NV2&&d.next===t?' · 오늘':'')+'</span>':'<span class="muted">-</span>'))+'</td><td class="hide-m" title="'+esc(d.flow.map(x=>{const p=parseYmd(x);return (p.getMonth()+1)+'/'+p.getDate();}).join(' → '))+'">'+d.recallCnt+'회</td><td class="hide-m">'+(d.avgGap?d.avgGap+'일':'<span class="muted">-</span>')+'</td><td class="hide-m">'+(r.budget?esc(fmtBudget(r.budget)):'<span class="muted">-</span>')+'</td></tr>').join(''):'<tr><td colspan="11" class="empty">해당 건 없음</td></tr>')+
     '</tbody></table>'+(list.length>lim?'<div class="db-more" id="dbMore"><button class="btn" onclick="dbMore()">나머지 '+(list.length-lim)+'건 더 보기 ▾</button></div>':'')+'</div>';
   dbWatchMore();
   renderPerf();
@@ -1991,6 +2004,7 @@ function renderNew(){
   const L=(col,label,mark)=>'<label><span class="colL">'+col+'</span>'+label+(mark==='req'?' <span class="req">*</span>':mark==='rec'?' <span class="rec">권장</span>':'')+'</label>';
   const cell=(cls,inner)=>'<div class="ncell '+cls+'">'+inner+'</div>';
   const inp=(id,type,extra)=>'<input id="'+id+'" class="inp" type="'+(type||'text')+'" '+(extra||'')+'>';
+  let phT='첫콜';try{phT=localStorage.getItem(draftStoreKey('new_nPhoneT'))||phT;}catch(e){}
   document.getElementById('tabNew').innerHTML='<div class="sec new-box"><div class="sec-h"><h3>＋ 신규등록</h3><span class="desc">시트 열 순서(A~M) · <span class="req">*</span> 필수 · <span class="rec">권장</span> = 신규P 요건</span></div>'+
     '<div class="nrow">'+
       cell('w-grade',L('A','가망도','req')+'<select id="nGrade" class="inp">'+gradeOptions('',true)+'</select>')+
@@ -2003,7 +2017,7 @@ function renderNew(){
       cell('w-url',L('H','URL')+inp('nUrl','url','oninput="dupCheck()"'))+
       cell('w-cp',L('I','컨택포인트')+inp('nContactPoint'))+
       cell('w-mgr',L('J','담당자명','rec')+inp('nManager'))+
-      cell('w-phone',L('K','직통연락처','req')+inp('nPhone','tel','oninput="dupCheck();this.title=this.value" placeholder="010-0000-0000"'))+
+      cell('w-phone',L('K','연락처','req')+'<div class="nph"><select id="nPhoneT" class="inp" title="번호 구분">'+PH_L.map(l=>'<option'+(l===phT?' selected':'')+'>'+l+'</option>').join('')+'</select>'+inp('nPhone','tel','oninput="dupCheck();this.title=this.value" placeholder="010-0000-0000"')+'</div>')+
       cell('w-email',L('L','이메일','rec')+inp('nEmail','email'))+
       cell('w-next',L('M','재콜예정일')+'<input id="nNext" class="inp" type="date" min="'+S.today+'" onchange="syncQuick(\'n\',this.value)">'+quickDates('n','nNext',null,true))+
     '</div>'+
@@ -2047,11 +2061,11 @@ function renderNewLists(){
   const news=S.rows.filter(r=>r.firstCall===t).sort((a,b)=>b.rowNum-a.rowNum);
   const recs=S.rows.filter(r=>todayRecall(r).length).sort((a,b)=>String(b.mtime||'').localeCompare(String(a.mtime||''))||b.rowNum-a.rowNum);
   const no=(arr,i)=>'<td class="nno">'+(arr.length-i)+'</td>';
-  const newTable='<table class="list nlist"><thead><tr><th class="nno">#</th><th>A 가망도</th><th>B 첫콜날짜</th><th>C 키워드</th><th>D 순위</th><th>E 예산</th><th>F 업체명</th><th>G 첫콜내용</th><th>H URL</th><th>I 컨택포인트</th><th>J 담당자명</th><th>K 직통연락처</th><th>L 이메일</th><th>M 재콜예정일</th></tr></thead><tbody>'+
-    (news.length?news.map((r,i)=>'<tr class="r" onclick="openCard(\''+esc(r.id)+'\')">'+no(news,i)+'<td>'+gradeBadge(r.grade)+'</td>'+td(fmtD(r.firstCall))+td(r.keyword)+td(r.rank)+td(fmtBudget(r.budget))+'<td title="'+esc(r.company)+'"><b>'+esc(r.company)+'</b>'+(todayRecall(r).length?'<span class="chip plan">오늘 재콜함</span>':'')+'</td>'+td(r.content,'wide')+td(r.url)+td(r.contactPoint)+td(r.advertiserManager)+td(r.phone)+td(r.email)+td(isYmd(r.nextRecall)?fmtD(r.nextRecall):r.nextRecall,'',r.nextRecall)+'</tr>').join(''):'<tr><td colspan="14" class="empty">오늘 등록한 신규 없음</td></tr>')+'</tbody></table>';
-  const recTable='<table class="list nlist"><thead><tr><th class="nno">#</th><th>가망도</th><th>업체명</th><th>K 직통연락처</th><th>오늘 재콜 메모</th><th>M 재콜예정일</th><th>누적 재콜</th></tr></thead><tbody>'+
+  const newTable='<table class="list nlist"><thead><tr><th class="nno">#</th><th>A 가망도</th><th>B 첫콜날짜</th><th>C 키워드</th><th>D 순위</th><th>E 예산</th><th>F 업체명</th><th>G 첫콜내용</th><th>H URL</th><th>I 컨택포인트</th><th>J 담당자명</th><th>K 연락처</th><th>L 이메일</th><th>M 재콜예정일</th></tr></thead><tbody>'+
+    (news.length?news.map((r,i)=>'<tr class="r" onclick="openCard(\''+esc(r.id)+'\')">'+no(news,i)+'<td>'+gradeBadge(r.grade)+'</td>'+td(fmtD(r.firstCall))+td(r.keyword)+td(r.rank)+td(fmtBudget(r.budget))+'<td title="'+esc(r.company)+'"><b>'+esc(r.company)+'</b>'+(todayRecall(r).length?'<span class="chip plan">오늘 재콜함</span>':'')+'</td>'+td(r.content,'wide')+td(r.url)+td(r.contactPoint)+td(r.advertiserManager)+td(phShort(r.phone),'',r.phone)+td(r.email)+td(isYmd(r.nextRecall)?fmtD(r.nextRecall):r.nextRecall,'',r.nextRecall)+'</tr>').join(''):'<tr><td colspan="14" class="empty">오늘 등록한 신규 없음</td></tr>')+'</tbody></table>';
+  const recTable='<table class="list nlist"><thead><tr><th class="nno">#</th><th>가망도</th><th>업체명</th><th>K 연락처</th><th>오늘 재콜 메모</th><th>M 재콜예정일</th><th>누적 재콜</th></tr></thead><tbody>'+
     (recs.length?recs.map((r,i)=>{const memos=todayRecall(r).map(x=>x.memo).filter(Boolean);const past=r.recalls.filter(x=>isYmd(x.date)&&x.date<=t).length;
-      return '<tr class="r" onclick="openCard(\''+esc(r.id)+'\')">'+no(recs,i)+'<td>'+gradeBadge(r.grade)+'</td><td><b>'+esc(r.company)+'</b>'+(r.firstCall===t?'<span class="chip ok">오늘 신규</span>':'')+'</td>'+td(r.phone)+(memos.length?td(memos.join(' / '),'wide'):'<td><span class="chip" style="background:var(--surface2);color:var(--text-muted)">메모 없음</span></td>')+td(isYmd(r.nextRecall)?fmtD(r.nextRecall):r.nextRecall,'',r.nextRecall)+'<td>'+past+'회</td></tr>';}).join(''):'<tr><td colspan="7" class="empty">오늘 등록한 재콜 없음</td></tr>')+'</tbody></table>';
+      return '<tr class="r" onclick="openCard(\''+esc(r.id)+'\')">'+no(recs,i)+'<td>'+gradeBadge(r.grade)+'</td><td><b>'+esc(r.company)+'</b>'+(r.firstCall===t?'<span class="chip ok">오늘 신규</span>':'')+'</td>'+td(phShort(r.phone),'',r.phone)+(memos.length?td(memos.join(' / '),'wide'):'<td><span class="chip" style="background:var(--surface2);color:var(--text-muted)">메모 없음</span></td>')+td(isYmd(r.nextRecall)?fmtD(r.nextRecall):r.nextRecall,'',r.nextRecall)+'<td>'+past+'회</td></tr>';}).join(''):'<tr><td colspan="7" class="empty">오늘 등록한 재콜 없음</td></tr>')+'</tbody></table>';
   el.innerHTML='<div class="sec"><div class="sec-h"><h3>오늘 등록한 신규DB</h3><span class="n">'+news.length+'건</span><span class="desc">첫콜날짜(B열)가 오늘인 업체</span></div><div class="tscroll">'+newTable+'</div></div>'+
     '<div class="sec"><div class="sec-h"><h3>오늘 등록한 재콜DB</h3><span class="n">'+recs.length+'건</span><span class="desc">재콜칸에 오늘 날짜가 있는 업체 (메모 없어도 포함)</span></div><div class="tscroll">'+recTable+'</div></div>';
 }
@@ -2060,15 +2074,92 @@ function normCo(v){return String(v||'').toLowerCase().replace(/\(주\)|㈜|주�
 const URL_FULL_PATH=/(^|\.)(smartstore\.naver\.com|blog\.naver\.com|m\.blog\.naver\.com|cafe\.naver\.com|instagram\.com|facebook\.com|youtube\.com|brand\.naver\.com|place\.naver\.com|map\.naver\.com|modoo\.at|tistory\.com|linktr\.ee)$/;
 function normUrl(v){let u=String(v||'').trim().toLowerCase();if(!u)return '';u=u.replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').replace(/[?#].*$/,'').replace(/\/+$/,'');
   const host=u.split('/')[0];return URL_FULL_PATH.test(host)?u:host;}
+// ── [v1.36] 연락처 여러 개 — 시트 K열 한 칸: '010-1111-2222(직통) / 02-123-4567(첫콜)' · 맨 앞 = 대표 ──
+const PH_L=['첫콜','직통','개인','기타'],PH_MAX=5;
+function phParse(v){return String(v||'').split(/[\/,\n;]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=/\(\s*(첫콜|직통|개인|기타)\s*\)/.exec(x);return{num:m?x.replace(m[0],' ').replace(/\s+/g,' ').trim():x,label:m?m[1]:''};});}
+function phJoin(a){return a.filter(x=>x.num).map(x=>x.num+(x.label?'('+x.label+')':'')).join(' / ');}
+function phDigits(x){return String(x||'').replace(/\D/g,'');}
+function phFmt(v){v=String(v||'').trim();if(!/^\d+$/.test(v))return v;   // 숫자만 적으면 하이픈 넣기
+  let m;if(m=/^(02)(\d{3,4})(\d{4})$/.exec(v))return m.slice(1).join('-');if(m=/^(050\d)(\d{3,4})(\d{4})$/.exec(v))return m.slice(1).join('-');if(m=/^(0\d{2})(\d{3,4})(\d{4})$/.exec(v))return m.slice(1).join('-');if(m=/^(1\d{3})(\d{4})$/.exec(v))return m[1]+'-'+m[2];return v;}
+function phMain(v){return(phParse(v)[0]||{}).num||'';}
+function phShort(v){const a=phParse(v);return a.length?a[0].num+(a.length>1?' +'+(a.length-1):''):'';}
+function phLab(l){return l?'<span class="ph-l'+(l==='직통'?' d':l==='개인'?' f':'')+'">'+l+'</span>':'';}
+function phTel(n){const m=/\+?\d[\d\s().-]{6,}/.exec(n);return m?'<a href="tel:'+m[0].replace(/[^0-9+]/g,'')+'">'+esc(n)+'</a>':'<span>'+esc(n)+'</span>';}
+// 화면 조각: cell=나의 영업DB · today=오늘 할 일 · card=업체 카드(전체) — 저장 뒤 이 조각만 다시 그림 (쓰던 메모·날짜 유지)
+function phHtml(r,t){
+  const a=phParse(r.phone),id=esc(r.id),ro=S.readOnly,cp=(n,c)=>'<button class="'+c+'" title="번호 복사" data-v="'+esc(n)+'" onclick="copyText(this.dataset.v)">📋</button>';
+  if(t==='card')return a.map((x,i)=>'<span class="ph-i'+(i?'':' main')+'">'+phTel(x.num)+phLab(x.label)+(a.length>1?(i?(ro?'':'<button class="ph-star" title="대표번호로" onclick="phStar(\''+id+'\','+i+')">☆</button>'):'<span class="ph-star on" title="대표번호">★</span>'):'')+cp(x.num,'btn sm cp')+'</span>').join('')+
+    (a.length?'':'<span class="muted">연락처 없음</span>')+(ro?'':'<button class="ph-add" onclick="phOpen(\''+id+'\',true)">+ 번호추가</button>'+(a.length?'<button class="btn sm" onclick="phOpen(\''+id+'\')">수정</button>':''));
+  if(!a.length)return '<span class="muted">-</span>';
+  return (t==='cell'?phTel(a[0].num):esc(a[0].num)+' ')+cp(a[0].num,t==='cell'?'tel-cp':'ph-cp')+(a.length>1?'<button class="ph-n" title="'+esc(phJoin(a))+'" onclick="event.stopPropagation();phOpen(\''+id+'\')">+'+(a.length-1)+'</button>':'');
+}
+function phBox(r,t){return '<span class="'+(t==='card'?'ph-b':'')+'" data-phid="'+esc(r.id)+'" data-pht="'+t+'">'+phHtml(r,t)+'</span>';}
+function phRedraw(id){const r=S.rows.find(x=>x.id===id);if(r)document.querySelectorAll('[data-phid]').forEach(el=>{if(el.dataset.phid===id)el.innerHTML=phHtml(r,el.dataset.pht);});}
+// 번호 창
+let PH=null;
+function phOpen(id,add){
+  const r=S.rows.find(x=>x.id===id);if(!r)return;phClose();
+  PH={id,ro:S.readOnly,base:r.phone||'',items:phParse(r.phone).map(x=>({num:x.num,label:x.label,old:x.num})),main:0,star:false,busy:false};
+  if(!PH.ro&&(add||!PH.items.length))phNew();
+  const ov=document.createElement('div');ov.id='phOv';ov.className='ph-ov';ov.onmousedown=e=>{if(e.target===ov&&!phDirty())phClose();};document.body.appendChild(ov);phDraw();
+  const l=ov.querySelectorAll('.ph-r input');if(add&&l.length)l[l.length-1].focus();
+}
+function phClose(){PH=null;const o=document.getElementById('phOv');if(o)o.remove();}
+function phDirty(){return !!PH&&!PH.ro&&phOut()!==phJoin(phParse(PH.base));}
+function phNew(){if(PH.items.length>=PH_MAX){toast('번호는 '+PH_MAX+'개까지',1800);return;}PH.items.push({num:'',label:PH.items.length?'직통':'첫콜',old:null});}
+function phAddRow(){phNew();phDraw();const l=document.querySelectorAll('#phOv .ph-r input');l[l.length-1].focus();}
+function phDel(i){PH.items.splice(i,1);if(PH.main===i)PH.main=0;else if(PH.main>i)PH.main--;phDraw();}
+// 대표: ★를 직접 고르지 않았으면 새로 넣은 직통·개인번호가 대표
+function phMainIdx(){if(!PH.star){for(let i=PH.items.length-1;i>=0;i--){const x=PH.items[i];if(x.old===null&&x.num.trim()&&(x.label==='직통'||x.label==='개인'))return i;}}return PH.main;}
+function phOut(){const m=PH.items[phMainIdx()],a=PH.items.filter(x=>x!==m);if(m)a.unshift(m);return phJoin(a.map(x=>({num:x.num.trim()===x.old?x.old:phFmt(x.num.replace(/[\/,;]/g,' ')),label:x.label})));}
+function phStars(){const m=phMainIdx();document.querySelectorAll('#phOv .ph-r .ph-star').forEach((b,i)=>{b.classList.toggle('on',i===m);b.textContent=i===m?'★':'☆';});}
+function phDraw(){
+  const r=S.rows.find(x=>x.id===PH.id)||{},ov=document.getElementById('phOv'),ro=PH.ro;
+  ov.innerHTML='<div class="ph-box" role="dialog" aria-label="연락처"><h3>📞 '+esc(r.company||'')+'</h3><div class="hint">'+(ro?'★ = 대표번호':'★ = 대표번호(목록에 보임) · 직통·개인번호를 추가하면 자동으로 대표가 됨')+'</div>'+
+    PH.items.map((x,i)=>ro?'<div class="ph-r"><span class="ph-star'+(i?'':' on')+'">'+(i?'':'★')+'</span>'+phTel(x.num)+phLab(x.label)+'</div>':
+      '<div class="ph-r"><button class="ph-star" title="대표번호로" onclick="PH.main='+i+';PH.star=true;phStars()">☆</button><input class="inp" type="tel" maxlength="60" placeholder="010-0000-0000" value="'+esc(x.num)+'" oninput="PH.items['+i+'].num=this.value;phStars()" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)phSave()"><select class="inp" aria-label="번호 구분" onchange="PH.items['+i+'].label=this.value;phStars()">'+(x.label?'':'<option value="">구분</option>')+PH_L.map(l=>'<option'+(l===x.label?' selected':'')+'>'+l+'</option>').join('')+'</select><button class="x" title="삭제" onclick="phDel('+i+')">✕</button></div>').join('')+
+    '<div id="phErr" class="err"></div><div class="ph-f">'+(ro?'':(PH.items.length<PH_MAX?'<button class="ph-add" onclick="phAddRow()">+ 번호추가</button>':''))+(ro?'':'<button class="btn primary" id="phOk" onclick="phSave()">저장</button>')+'<button class="btn" onclick="phClose()">'+(ro?'닫기':'취소')+'</button></div></div>';
+  if(!ro)phStars();
+}
+async function phPut(id,val,base){
+  const res=await api('update',{id,fields:{phone:val},base:{phone:base}},true);
+  if(res&&res.row){upsertRow(res.row);phRedraw(id);}
+  return res||{success:false};
+}
+async function phSave(){
+  if(!PH||PH.busy)return;const me=PH,err=t=>{const e=document.getElementById('phErr');if(e)e.textContent=t;};err('');
+  const l=me.items.filter(x=>x.num.trim());
+  const bad=l.find(x=>x.num.trim()!==x.old&&phDigits(x.num).length<8);if(bad){err('번호를 확인하세요: '+bad.num);return;}
+  const ds=l.map(x=>phDigits(x.num)).filter(d=>d.length>=8);if(new Set(ds).size!==ds.length){err('같은 번호가 두 번 들어 있음');return;}
+  const out=phOut();if(out===phJoin(phParse(me.base))){phClose();return;}
+  const gone=phParse(me.base).filter(b=>!l.some(x=>x.old===b.num));
+  if(gone.length&&!confirm('지워지는 번호: '+gone.map(x=>x.num).join(', ')+'\n그대로 저장할까요?'))return;
+  me.busy=true;const b=document.getElementById('phOk');b.disabled=true;b.textContent='저장 중…';
+  const res=await phPut(me.id,out,me.base);me.busy=false;
+  if(res.success){if(PH===me)phClose();toast('연락처 저장 완료',1500);return;}
+  if(PH!==me){toast('연락처 저장 실패: '+(res.error||''),3500);return;}
+  if(res.conflict&&res.row){   // 그사이 시트에서 바뀜 → 최신 번호 + 방금 적은 새 번호
+    const add=me.items.filter(x=>x.old===null&&x.num.trim());me.base=res.row.phone||'';me.items=phParse(me.base).map(x=>({num:x.num,label:x.label,old:x.num})).concat(add);me.main=0;me.star=false;phDraw();err('시트에서 번호가 먼저 수정됨 · 최신 번호로 바꿨으니 확인 후 다시 저장하세요');return;}
+  b.disabled=false;b.textContent='저장';err(res.error||'저장 실패');
+}
+async function phStar(id,i){
+  const r=S.rows.find(x=>x.id===id);if(!r||phStar.busy)return;const a=phParse(r.phone);if(!a[i])return;a.unshift(a.splice(i,1)[0]);
+  phStar.busy=true;toast('저장 중…');const res=await phPut(id,phJoin(a),r.phone||'');phStar.busy=false;toast(res.success?'대표번호 변경':'저장 실패: '+(res.error||''),res.success?1500:3000);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PH){e.stopImmediatePropagation();if(!phDirty()||confirm('저장하지 않은 번호가 있음. 닫을까요?'))phClose();}},true);
+// 신규등록 칸 → 저장 값
+function phFromNew(){const v=((document.getElementById('nPhone')||{}).value||'').trim(),l=(document.getElementById('nPhoneT')||{}).value||'첫콜';return phJoin(phParse(v).map(x=>({num:phFmt(x.num),label:x.label||l})));}
+// 기존 번호에 없는 번호만 더함 (직통·개인은 대표로)
+function phMerge(old,add){const a=phParse(old);phParse(add).forEach(x=>{const d=phDigits(x.num);if(d.length<8||a.length>=PH_MAX||a.some(y=>phDigits(y.num)===d))return;if(x.label==='직통'||x.label==='개인')a.unshift(x);else a.push(x);});return phJoin(a);}
 function normPhone(v){const d=String(v||'').replace(/\D/g,'');return d.length>=8?d:'';}
 function findDups(){
   const g=id=>(document.getElementById(id)||{}).value||'';
-  const co=normCo(g('nCompany')),url=normUrl(g('nUrl')),ph=normPhone(g('nPhone'));
+  const co=normCo(g('nCompany')),url=normUrl(g('nUrl')),phs=phParse(g('nPhone')).map(x=>normPhone(x.num)).filter(Boolean),ph=phs.length;
   if(!co&&!url&&!ph)return [];
   return S.rows.map(r=>{const why=[];
     if(co&&normCo(r.company)===co)why.push('업체명');
     if(url&&r.url&&normUrl(r.url)===url)why.push('URL');
-    if(ph&&String(r.phone||'').split(/[\/,]/).some(x=>normPhone(x)===ph))why.push('번호');
+    if(ph&&phParse(r.phone).some(x=>phs.includes(normPhone(x.num))))why.push('번호');
     return why.length?{r,why}:null;}).filter(Boolean);
 }
 function dupCheck(){
@@ -2086,8 +2177,9 @@ async function contAppend(id){
   const memo=g('nContent'),next=g('nNext'),grade=g('nGrade');
   if(!memo){toast('G 첫콜내용 칸에 오늘 통화 내용을 적고 눌러주세요',2500);document.getElementById('nContent').focus();return;}
   if(!confirm('「'+r.company+'」에 이어서 기록할까요?\n· 오늘 재콜 메모: '+memo+(next?'\n· 재콜예정일: '+fmtD(next):'')+(grade&&grade!==r.grade?'\n· 가망도: '+(r.grade||'-')+' → '+grade:'')+'\n· 비어 있던 칸만 입력값으로 채움 (기존 값은 그대로)'))return;
-  const fill={phone:g('nPhone'),url:g('nUrl'),budget:toManwon(g('nBudget'))||'',advertiserManager:g('nManager'),email:g('nEmail'),keyword:g('nKeyword'),rank:g('nRank'),contactPoint:g('nContactPoint')};
+  const fill={phone:phFromNew(),url:g('nUrl'),budget:toManwon(g('nBudget'))||'',advertiserManager:g('nManager'),email:g('nEmail'),keyword:g('nKeyword'),rank:g('nRank'),contactPoint:g('nContactPoint')};
   const fields={},base={};Object.keys(fill).forEach(k=>{if(fill[k]&&!String(r[k]||'').trim()){fields[k]=fill[k];base[k]='';}});
+  if(fill.phone&&String(r.phone||'').trim()){const mg=phMerge(r.phone,fill.phone);if(phParse(mg).length>phParse(r.phone).length){fields.phone=mg;base.phone=r.phone;}}   // [v1.36] 다른 번호면 추가
   const params={id,memo,date:S.today};if(next)params.nextDate=next;if(grade&&grade!==r.grade)params.grade=grade;
   toast('기존 업체에 기록 중…');
   const res=await api('recall',params,true);
@@ -2095,14 +2187,15 @@ async function contAppend(id){
   upsertRow(res.row);
   if(Object.keys(fields).length){const u=await api('update',{id,fields,base},true);if(u.success)upsertRow(u.row);else toast('메모는 기록됨 · 빈칸 채우기 실패: '+(u.error||''),3000);}
   hideToast();renderNew();renderToday();renderDb();openCard(id);
-  undoBar('「'+r.company+'」에 이어서 기록함'+(Object.keys(fields).length?' · 빈칸 '+Object.keys(fields).length+'개 채움':''),res.undo);
+  undoBar('「'+r.company+'」에 이어서 기록함'+(Object.keys(fields).length?' · 빈칸·번호 '+Object.keys(fields).length+'개 채움':''),res.undo);
 }
 async function saveNew(force){
   const g=id=>document.getElementById(id).value.trim();
-  const data={company:g('nCompany'),phone:g('nPhone'),content:g('nContent'),grade:g('nGrade'),nextDate:g('nNext'),budget:toManwon(g('nBudget')),advertiserManager:g('nManager'),email:g('nEmail'),keyword:g('nKeyword'),rank:g('nRank'),url:g('nUrl'),contactPoint:g('nContactPoint')};
+  const data={company:g('nCompany'),phone:phFromNew(),content:g('nContent'),grade:g('nGrade'),nextDate:g('nNext'),budget:toManwon(g('nBudget')),advertiserManager:g('nManager'),email:g('nEmail'),keyword:g('nKeyword'),rank:g('nRank'),url:g('nUrl'),contactPoint:g('nContactPoint')};
   const err=document.getElementById('nErr');
-  const miss=[['grade','가망도'],['company','업체명'],['content','첫콜내용'],['phone','직통연락처']].filter(x=>!data[x[0]]).map(x=>x[1]);
+  const miss=[['grade','가망도'],['company','업체명'],['content','첫콜내용'],['phone','연락처']].filter(x=>!data[x[0]]).map(x=>x[1]);
   if(miss.length){err.textContent=miss.join(', ')+' 입력 필요';return;}
+  if(phDigits(data.phone).length<8&&!force&&!confirm('연락처가 번호 형식이 아님: '+g('nPhone')+'\n그대로 등록할까요?'))return;
   const rec=[!data.budget&&'예산',!data.advertiserManager&&'담당자명',!data.email&&'이메일'].filter(Boolean);
   if(rec.length&&PROMO_GRADES.includes(data.grade)&&!force&&!confirm(rec.join(', ')+'이(가) 비어 있어 신규P로 인정되지 않음.\n그대로 등록할까요?'))return;
   const dups=findDups();
@@ -2341,7 +2434,7 @@ function openCard(id){
   if(S.openId!==id){CARD.more=false;}
   S.openId=id;
   const d=derive(r),t=S.today,ro=S.readOnly;
-  const tel=r.phone?'<a href="tel:'+esc(r.phone.replace(/[^0-9+]/g,''))+'"><b>'+esc(r.phone)+'</b></a> <button class="btn sm cp" title="연락처 복사" data-v="'+esc(r.phone)+'" onclick="copyText(this.dataset.v)">📋</button>':'<span class="muted">없음</span>';
+  const tel=phBox(r,'card');
   const url=r.url?'<a href="'+esc(/^https?:/i.test(r.url)?r.url:'http://'+r.url)+'" target="_blank" rel="noopener">URL ↗</a>':'';
   const mgr=[r.advertiserManager,r.email].filter(Boolean).map(esc).join(' · ');
   const nextTxt=d.next?(d.missed?'<b class="miss-t">'+fmtD(d.next)+' 놓침</b>':'다음 '+fmtD(d.next)):'다음 재콜 없음';
@@ -2350,7 +2443,7 @@ function openCard(id){
     (ro?gradeBadge(r.grade):'<select class="inp" style="width:auto;" onchange="saveGrade(this)">'+gradeOptions(r.grade,!r.grade)+'</select>')+
     '<button class="btn sm" onclick="closeCard()">닫기</button></div>';
   P.sum='<div class="dr-sum">'+
-        '<span class="k">직통</span><span class="v">'+tel+'</span>'+
+        '<span class="k">연락처</span><span class="v">'+tel+'</span>'+
         '<span class="k">담당자</span><span class="v">'+(mgr||'<span class="muted">-</span>')+'</span>'+
         '<span class="k">키워드</span><span class="v">'+kwHtml(r)+'</span>'+
         '<span class="k">예산</span><span class="v">'+(r.budget?esc(fmtBudget(r.budget)):'<span class="muted">-</span>')+(url?' · '+url:'')+'</span>'+
@@ -2361,7 +2454,7 @@ function openCard(id){
         '<textarea id="cMemo" class="inp" data-draft="card_'+esc(r.id)+'" placeholder="통화 내용 (비워두고 다음 재콜일만 바꿀 수도 있음)"></textarea>'+
         '<div class="dr-memo-row"><span class="hint">통화일</span><input id="cDate" class="inp" type="date" value="'+t+'" max="'+t+'" style="width:150px">'+
         '<span class="hint">다음 재콜</span><input id="cNext" class="inp" type="date" min="'+addDays(t,1)+'" onchange="syncQuick(\'c\',this.value)" style="width:150px"></div>'+
-        '<div class="dr-memo-row">'+quickDates('c','cNext')+'<button class="btn primary" id="cSave" onclick="saveRecall()" style="margin-left:auto">저장</button></div><div id="cErr" class="err"></div></details>');
+        '<div class="dr-memo-row">'+quickDates('c','cNext')+'<button class="ph-add" onclick="phOpen(S.openId,true)">+ 번호추가</button><button class="btn primary" id="cSave" onclick="saveRecall()" style="margin-left:auto">저장</button></div><div id="cErr" class="err"></div></details>');
   P.info='<div class="box" id="infoBox"><h4>업체 정보'+(ro?'':'<button class="btn sm r" onclick="editInfo()">수정</button>')+'</h4><div class="kv">'+
         (isTestView()?'<div class="k">광고주ID</div><div class="v">'+(r.adCustomerId?esc(r.adCustomerId)+' <button class="btn sm primary" onclick="openAdAccount(\''+esc(r.adCustomerId)+'\')">광고 계정 열기 ↗</button>':'<span class="muted">없음 · 수정에서 입력</span>')+'</div>':'')+
         '<div class="k">URL</div><div class="v">'+(r.url?'<a href="'+esc(/^https?:/i.test(r.url)?r.url:'http://'+r.url)+'" target="_blank" rel="noopener">'+esc(r.url)+'</a>':'<span class="muted">-</span>')+'</div>'+
@@ -2372,11 +2465,11 @@ function openCard(id){
   if(NV2){
     // [v1.27] 새 디자인: 머리(업체·가망도·연락처) + 처리 버튼 고정 + 탭(히스토리·업체 정보·코멘트)
     if(S.openId!==CARD.tabFor){CARD.tabFor=id;CARD.tab=CMT.items.some(c=>c.cid===id&&c.unread)?'cmt':'hist';}
-    const line=[r.phone?'📞 '+tel:'',r.advertiserManager?esc(r.advertiserManager):'',(r.keyword||r.rank)?kwHtml(r):'',r.budget?esc(fmtBudget(r.budget)):'',url].filter(Boolean).join('<i class="sp">·</i>');
+    const line=[r.advertiserManager?esc(r.advertiserManager):'',(r.keyword||r.rank)?kwHtml(r):'',r.budget?esc(fmtBudget(r.budget)):'',url].filter(Boolean).join('<i class="sp">·</i>');
     document.getElementById('drawer').innerHTML=
       '<div class="dr-h nv"><div class="co">'+esc(r.company)+'</div>'+(ro?gradeBadge(r.grade):'<select class="inp dr-g" onchange="saveGrade(this)">'+gradeOptions(r.grade,!r.grade)+'</select>')+'<button class="dr-x" onclick="closeCard()" title="닫기">✕</button>'+
         '<div class="dr-meta">첫콜 '+fmtD(r.firstCall)+' · 재콜 '+d.recallCnt+'회 · '+nextTxt+(ro?'':' <button class="nx-ed-b" title="재콜예정일 변경" onclick="openNextPop(\''+esc(r.id)+'\',this)">✏️ 변경</button>')+'</div>'+
-        '<div class="dr-line">'+(line||'<span class="muted">연락처·담당자 정보 없음</span>')+'</div></div>'+
+        '<div class="dr-line">'+tel+'</div>'+(line?'<div class="dr-line">'+line+'</div>':'')+'</div>'+
       (ro?'':'<div class="dr-stick">'+P.acts+'</div>')+
       '<div class="dr-tabs" id="drTabs"></div>'+
       '<div class="dr-b" data-tab="'+CARD.tab+'"><div class="pane p-hist">'+P.hist+P.memo+'</div><div class="pane p-info">'+P.info+'</div><div class="pane p-cmt"><div id="cmtBox"></div><div class="empty cmt-none">코멘트 없음</div></div></div>';
@@ -2481,11 +2574,11 @@ function fmtBudget(v){const n=budgetMan(v);if(n===null)return String(v||'');
   if(n>=10000){const e=Math.floor(n/10000),r=Math.round(n%10000);return e+'억'+(r?' '+r.toLocaleString('ko-KR')+'만원':'원');}
   return (Math.round(n*10)/10).toLocaleString('ko-KR')+'만원';}
 function budgetInp(attr,val){const man=budgetMan(val);const v=man!==null?String(Math.round(man*10)/10):(val||'');return '<span class="uwrap"><input '+attr+' class="inp" type="text" inputmode="numeric" placeholder="300" value="'+esc(v)+'" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"><span class="u">만원</span></span>';}
-const EDIT_FIELDS_BASE=[['company','업체명'],['phone','직통연락처'],['budget','예산'],['advertiserManager','담당자명'],['email','이메일'],['keyword','키워드'],['rank','순위'],['url','URL'],['contactPoint','컨택포인트'],['content','첫콜 내용','textarea']];
+const EDIT_FIELDS_BASE=[['company','업체명'],['phone','연락처'],['budget','예산'],['advertiserManager','담당자명'],['email','이메일'],['keyword','키워드'],['rank','순위'],['url','URL'],['contactPoint','컨택포인트'],['content','첫콜 내용','textarea']];
 function editFields(){return isTestView()?EDIT_FIELDS_BASE.concat([['adCustomerId','광고주ID (네이버 광고 고객ID, 테스트 시트만)']]):EDIT_FIELDS_BASE;}
 function editInfo(){
   const r=S.rows.find(x=>x.id===S.openId);if(!r)return;
-  document.getElementById('infoBox').innerHTML='<h4>업체 정보 수정</h4>'+editFields().map(([k,l,tp])=>'<div class="field"><label>'+l+'</label>'+(k==='budget'?budgetInp('data-k="budget"',r.budget):tp==='textarea'?'<textarea class="inp" data-k="'+k+'">'+esc(r[k])+'</textarea>':'<input class="inp" data-k="'+k+'" value="'+esc(r[k])+'">')+'</div>').join('')+
+  document.getElementById('infoBox').innerHTML='<h4>업체 정보 수정</h4>'+editFields().map(([k,l,tp])=>'<div class="field"><label>'+l+'</label>'+(k==='phone'?phBox(r,'card'):k==='budget'?budgetInp('data-k="budget"',r.budget):tp==='textarea'?'<textarea class="inp" data-k="'+k+'">'+esc(r[k])+'</textarea>':'<input class="inp" data-k="'+k+'" value="'+esc(r[k])+'">')+'</div>').join('')+
     '<div style="display:flex;gap:8px;"><button class="btn primary" id="eSave" onclick="saveInfo()">저장</button><button class="btn" onclick="openCard(S.openId)">취소</button></div><div id="eErr" class="err"></div>';
 }
 async function saveInfo(){
