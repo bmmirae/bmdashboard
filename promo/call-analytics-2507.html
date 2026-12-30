@@ -260,7 +260,7 @@ body { font-family: -apple-system, 'Pretendard', sans-serif; background:var(--bg
 .save-btn:hover { opacity:.85; }
 
 /* ── Roster table ── */
-.roster-row { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1.2fr 120px auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+.roster-row { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1.2fr 170px auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
 .roster-row.head { font-size:11px; color:var(--text-dim); font-weight:700; border-bottom:2px solid var(--border); }
 .roster-row input { padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:12px; width:100%; }
 .roster-name { font-size:13px; font-weight:600; }
@@ -535,7 +535,7 @@ body.view-summary .panel { padding:12px 8px; }
 // CONFIG
 // ══════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbwcK6nX6iyf2PAg7Cbs3LjplHruF-wYJV_j8f_h0Zr4ZHhv_9I4LcIXqvCaFVgzFiwLLw/exec';
-const DASHBOARD_VERSION = 'v8.9.8';
+const DASHBOARD_VERSION = 'v8.10.0';
 // [v8.8.6] ?view=summary: 주간미션요약만 보이는 모드(관리자 대시보드 업무미션 탭용) — #sso=역할~토큰으로 관리자 로그인 확인되면 비밀번호 없이 열림, 화면 높이를 부모창에 알림, &theme=dark|light
 const VIEW_SUMMARY = new URLSearchParams(location.search).get('view') === 'summary';
 // [v8.8.2] 로딩 속도: 서버(c1.01)에 gz=1로 요청 → 압축 데이터 받아 브라우저에서 풀기, 콘솔에 [미션 로딩 진단] 표시
@@ -1204,7 +1204,20 @@ function resolveDailyGoal(name, rangeStart, fallback) {
 }
 
 // 주간 통화시간 혜택(분) = 가망건 P 건수 × 건당 분 + 월간 신규 이관 건수 × 보너스 분, 합산에 주간 상한 적용
-function computePromoBenefit(pCount, bigCount) {
+// [v8.10.0] 인턴 규칙 (2027-01-04 주부터): 월 누적 이관 300만 → 하루 20분 혜택(상한 무관), 500만 → 콜+이관 완전 면제
+//          넘은 그 주부터 그 달 말까지 적용(소급 없음). 300만 인턴은 주간 이관목표 면제 없음
+const INTERN_RULE_START = '2027-01-04';
+const INTERN_BENEFIT_AMOUNT = 3000000, INTERN_FULL_EXEMPT_AMOUNT = 5000000, INTERN_DAILY_BENEFIT_MIN = 20;
+function isIntern(name) {
+  const r = STATE.settings.find(x => x['사원명'] === name);
+  return !!r && String(r['인턴'] || '').trim().toUpperCase() === 'Y';
+}
+// 혜택(분) = min(신규P + 신규이관, 주간상한) + 인턴 일 20분(상한과 별도)
+function computePromoBenefit(pCount, bigCount, extraMin) {
+  const r = computePromoBenefitBase(pCount, bigCount);
+  return { benefitMin: r.benefitMin + (extraMin || 0), rawMin: r.rawMin + (extraMin || 0), extraMin: extraMin || 0 };
+}
+function computePromoBenefitBase(pCount, bigCount) {
   const perCase = STATE.promoBenefit.perCase || 0;
   const cap = STATE.promoBenefit.weeklyCap;
   const rawMin = (pCount || 0) * perCase + (bigCount || 0) * NEW_BIG_TRANSFER_BONUS_MIN;
@@ -1388,7 +1401,11 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
     const myMonthReverseSales = monthReverseSales.filter(s => s['사원명'] === name);
     const monthlyReverseTotal = myMonthReverseSales.reduce((sum, s) => sum + (Number(s['금액']) || 0), 0);
     // 월간이관이 300만원을 채워도, 월간피이관이 더 크면(순유출) 달성으로 인정하지 않음
-    const monthlyExempt = monthlyTotal >= MONTHLY_EXEMPT_AMOUNT && monthlyTotal >= monthlyReverseTotal;
+    // [v8.10.0] 인턴: 그 주 말까지의 월 누적 이관으로 단계 판정
+    const internActive = wsStr >= INTERN_RULE_START && isIntern(name);
+    const monthToWeekEnd = internActive ? myMonthSales.filter(s => String(s['날짜']).substring(0, 10) <= weStr).reduce((sum, s) => sum + (Number(s['금액']) || 0), 0) : 0;
+    const internTier = !internActive ? '' : monthToWeekEnd >= INTERN_FULL_EXEMPT_AMOUNT ? 'full' : monthToWeekEnd >= INTERN_BENEFIT_AMOUNT ? 'benefit' : '';
+    const monthlyExempt = !internActive && monthlyTotal >= MONTHLY_EXEMPT_AMOUNT && monthlyTotal >= monthlyReverseTotal;
 
     // 전월 이관 1천만원 이상(+ 피이관보다 큼) 달성 시 당월 콜+이관 미션 전체 면제
     const myPrevMonthSales = prevMonthSales.filter(s => s['사원명'] === name);
@@ -1408,7 +1425,7 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
 
     const exemptViaSales = salesPct >= 100 || !!prevWeekSalesAchievedMap[name];
     // 주간 이관 200만원 달성 시 그 주 + 다음 주 콜미션 면제. 전월 1천만원 이관 달성 시 당월 콜 전체 면제.
-    const callGoalExempt = !skipExempt && hasCallGoal && (exemptViaSales || prevMonthExempt || teamMonthExempt);
+    const callGoalExempt = !skipExempt && hasCallGoal && (exemptViaSales || prevMonthExempt || teamMonthExempt || internTier === 'full');
     const realCallAchieved = hasCallGoal && callPct >= 100; // 면제 여부와 무관한 실제 통화 달성 여부
     const callAchieved = hasCallGoal ? (callGoalExempt ? true : callPct >= 100) : false; // 패널티 회차 계산 등에 쓰이는 값(면제 포함)
 
@@ -1424,10 +1441,11 @@ function computeAgentDataForRangeRaw(rangeStart, rangeEnd, offsetHint, skipExemp
       prevMonthTotal, prevMonthReverseTotal, prevMonthExempt,
       weekSalesCount: mySales.length, monthSalesCount: myMonthSales.length, newBigTransferCount,
       hasCallGoal, callPct, salesPct, callGoalExempt,
-      exemptReason: !callGoalExempt ? '' : (teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
+      exemptReason: !callGoalExempt ? '' : (internTier === 'full' ? '인턴 500만' : teamMonthExempt ? '전체 이관 8천만' : prevMonthExempt ? '전월 1천만 이관' : salesPct >= 100 ? '이번주 이관 달성' : '전주 이관 달성'),
       goalDays, elapsedGoalDays, projectedCallPct, preJoin: !!(JOIN_DATES[name] && weStr < JOIN_DATES[name]),
       callAchieved, realCallAchieved,
-      salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt || teamMonthExempt, teamMonthExempt,
+      salesAchieved: monthlyExempt || salesPct >= 100 || prevMonthExempt || teamMonthExempt || internTier === 'full', teamMonthExempt,
+      internTier, internBenefitMin: internTier === 'benefit' ? INTERN_DAILY_BENEFIT_MIN * goalDays : 0,
       prospectTodayNew: prospect.todayNew || 0,
       prospectWeekNew: prospect.weekNew || 0,
       prospectMonthNew: prospect.monthNew || 0,
@@ -1916,7 +1934,7 @@ function eduWeekResult(name, o) {
     pm = STATE.promoByWeekStart[fmtDateStr(range.start)];
     if (!pm) return null; // 가망건 로딩 대기
   }
-  const { benefitMin } = computePromoBenefit((pm[name] || {}).weekPromoNew || 0, d.newBigTransferCount);
+  const { benefitMin } = computePromoBenefit((pm[name] || {}).weekPromoNew || 0, d.newBigTransferCount, d.internBenefitMin);
   const pct = (d.totalMin + benefitMin) / d.weekGoalMin * 100;
   const target = pct < EDU_PCT_LIMIT && !d.callGoalExempt && !d.salesAchieved;
   return { pct, target, offset: o, range };
@@ -1933,7 +1951,7 @@ function weeklyPctHtml(name) {
     const r = computeWeekRangeForOffset(o);
     const pm = o === STATE.weekOffset ? STATE.prospectMap : (STATE.promoByWeekStart[fmtDateStr(r.start)] || {});
     const pNew = (pm[name] || {}).weekPromoNew || 0;
-    const { benefitMin } = computePromoBenefit(pNew, d.newBigTransferCount);
+    const { benefitMin } = computePromoBenefit(pNew, d.newBigTransferCount, d.internBenefitMin);
     const pct = Math.round((d.totalMin + benefitMin) / d.weekGoalMin * 100);
     const ex = d.callGoalExempt ? '<sup style="font-size:9px;">면제</sup>' : '';
     const cur = (o === STATE.weekOffset) ? 'opacity:.6;text-decoration:underline dotted;' : '';
@@ -1962,7 +1980,7 @@ function riskInfo(d) {
   if (!d || d.dailyGoal === 0 || d.preJoin || !d.hasCallGoal || d.weekGoalMin <= 0) return null;
   if (d.callGoalExempt || d.salesAchieved || d.projectedCallPct === null) return null;
   if (weekElapsedRatio() < RISK_WEEK_ELAPSED_RATIO || !(d.elapsedGoalDays >= RISK_MIN_WORKED_DAYS)) return null;
-  const { benefitMin } = computePromoBenefit(d.prospectWeekPromoNew, d.newBigTransferCount);
+  const { benefitMin } = computePromoBenefit(d.prospectWeekPromoNew, d.newBigTransferCount, d.internBenefitMin);
   if ((d.totalMin + benefitMin) / d.weekGoalMin * 100 >= 100) return null;
   const proj = d.projectedCallPct + benefitMin / d.weekGoalMin * 100;
   if (proj >= RISK_WARN_PCT) return null;
@@ -2095,7 +2113,7 @@ function renderPersonCard(name, d) {
         <div class="metric-label"><span>📞 통화시간</span><span>연차 주간</span></div>
       </div>`;
   } else {
-    const { benefitMin, rawMin: rawBenefitMin } = computePromoBenefit(d.prospectWeekPromoNew, d.newBigTransferCount);
+    const { benefitMin, rawMin: rawBenefitMin } = computePromoBenefit(d.prospectWeekPromoNew, d.newBigTransferCount, d.internBenefitMin);
     const effectiveMin = d.totalMin + benefitMin;
     const effectivePct = d.weekGoalMin > 0 ? (effectiveMin / d.weekGoalMin * 100) : d.callPct;
 
@@ -2108,8 +2126,9 @@ function renderPersonCard(name, d) {
     const benefitParts = [];
     if (d.prospectWeekPromoNew > 0) benefitParts.push(`신규P ${d.prospectWeekPromoNew}건 × ${STATE.promoBenefit.perCase}분`);
     if (d.newBigTransferCount > 0) benefitParts.push(`월간 신규이관 ${d.newBigTransferCount}건 × ${NEW_BIG_TRANSFER_BONUS_MIN}분`);
+    if (d.internBenefitMin > 0) benefitParts.push(`인턴 300만 하루 ${INTERN_DAILY_BENEFIT_MIN}분 × ${Math.round(d.goalDays * 100) / 100}일`);
     const benefitNote = benefitMin > 0
-      ? ` (${benefitParts.join(' + ')} 혜택 적용${rawBenefitMin > benefitMin ? ` · 상한 ${benefitMin}분` : ''})`
+      ? ` (${benefitParts.join(' + ')} 혜택 적용${rawBenefitMin > benefitMin ? ` · 상한 적용 ${Math.round(benefitMin)}분` : ''})`
       : '';
     const isCurrentWeekForProjection = STATE.weekOffset === computeOffsetForToday();
     // 예상 = 통화 페이스 환산분 + 확정된 혜택분(고정 가산) → 현재 달성률(혜택 포함)보다 낮아질 수 없음
@@ -2250,7 +2269,7 @@ function renderMissionSummaryTable() {
       prospectWeekPromoNew: prospect.weekPromoNew || 0,
       projectedCallPct: d.projectedCallPct,
       newBigTransferCount: d.newBigTransferCount,
-      dayMins: d.dayMins,
+      dayMins: d.dayMins, internBenefitMin: d.internBenefitMin,
       risk: riskInfo(d),
       callGoalExempt: d.callGoalExempt, exemptReason: d.exemptReason,
       // 요약표 면제 표시: 콜 면제 또는 월 300만 이관(교육·위험 판정 제외)
@@ -2292,7 +2311,7 @@ function renderMissionSummaryTable() {
       callLabel = `${Math.round(row.totalMin)}분 (목표 미설정)`;
       barHtml = '';
     } else {
-      const { benefitMin } = computePromoBenefit(row.prospectWeekPromoNew, row.newBigTransferCount);
+      const { benefitMin } = computePromoBenefit(row.prospectWeekPromoNew, row.newBigTransferCount, row.internBenefitMin);
       const effectiveMin = row.totalMin + benefitMin;
       const effectivePct = row.weekGoalMin > 0 ? (effectiveMin / row.weekGoalMin * 100) : row.callPct;
 
@@ -3172,7 +3191,7 @@ function renderRosterTable() {
 
   let html = `
     <div class="roster-row head">
-      <div>이름</div><div>소속팀</div><div>일목표(분)</div><div>주간이관목표(원)</div><div>매출 열외</div><div></div>
+      <div>이름</div><div>소속팀</div><div>일목표(분)</div><div>주간이관목표(원)</div><div>매출 열외 · 인턴</div><div></div>
     </div>`;
 
   STATE.rosterDraft.forEach((a, idx) => {
@@ -3185,6 +3204,7 @@ function renderRosterTable() {
         <div style="display:flex;gap:8px;font-size:12px;white-space:nowrap;">
           <label style="display:flex;align-items:center;gap:3px;color:var(--gold);font-weight:700;"><input type="checkbox" ${a['매출등급']==='1억'?'checked':''} onchange="setRosterTier(${idx},'1억',this.checked)">1억</label>
           <label style="display:flex;align-items:center;gap:3px;color:#64748b;font-weight:700;"><input type="checkbox" ${a['매출등급']==='8천'?'checked':''} onchange="setRosterTier(${idx},'8천',this.checked)">8천</label>
+          <label style="display:flex;align-items:center;gap:3px;color:var(--accent);font-weight:700;"><input type="checkbox" ${a['인턴']==='Y'?'checked':''} onchange="updateRosterField(${idx},'인턴',this.checked?'Y':'')">인턴</label>
         </div>
         <button class="roster-del" onclick="deleteAgent(${idx})" title="삭제">✕</button>
       </div>`;
@@ -3233,7 +3253,7 @@ function addAgent() {
   if (!name || !team) { status.className = 'upload-status error'; status.textContent = '❌ 이름과 소속팀을 입력해주세요'; return; }
   if (STATE.rosterDraft.some(a => a['사원명'] === name)) { status.className = 'upload-status error'; status.textContent = '❌ 이미 존재하는 이름입니다'; return; }
 
-  STATE.rosterDraft.push({ '사원명': name, '소속팀': team, '일목표분': daily, '주간이관목표': weekly, '매출등급': '' });
+  STATE.rosterDraft.push({ '사원명': name, '소속팀': team, '일목표분': daily, '주간이관목표': weekly, '매출등급': '', '인턴': '' });
   document.getElementById('newAgentName').value = '';
   document.getElementById('newAgentTeam').value = '';
   document.getElementById('newAgentDaily').value = '60';
