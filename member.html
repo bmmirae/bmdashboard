@@ -105,6 +105,7 @@
   [v1.17] (서버 s1.11) 저장 후 메모 확인을 느슨하게 (그 날짜에 메모가 있으면 정상)
   [v1.18] 나의 영업DB 📑 보고용: 줄마다 체크 → '보고용' 분류(이 브라우저에 사원별 저장), 보고용 칩으로 모아보기, 구글시트와 같은 열 구성 엑셀 다운로드(요약·보고 시트, 재콜 메모=셀 메모)
   [v1.19] 보고 엑셀: 제목 '가망건 보고', 작성·검토·승인 칸 삭제
+  [v1.37] 부서장 보기 = 사원 화면과 똑같이 표시 (통화완료·부재·미루기·가망도·번호추가·수정·금액수정·목표 버튼 모두 보이고 창도 열림) · 저장만 막고 안내 (코멘트·댓글은 그대로 가능)
   [v1.36] 연락처 여러 개: 시트 K열 한 칸에 '번호(구분) / 번호(구분)' (첫콜·직통·개인·기타, 최대 5개, 맨 앞 = 대표) · 카드·통화 기록 창·나의 영업DB에서 추가 · 신규등록 구분 선택 · 이어서 기록 때 새 번호도 추가
   [v1.35] 새로고침 안 먹히던 문제: 실패하면 어느 탭에서든 알림 줄 + [다시 시도](보던 데이터 유지) · 일시 오류 2초 뒤 1번 자동 재시도 · 45초 응답 없으면 중단 · 중복 클릭 잠금 · 늦게 온 이전 응답 무시 · 버튼 옆 마지막 갱신 시각
   [v1.34] (서버 s1.21 · code2 v5.40) 허브에서 넘어오면(#hub=입장권) 로그인 없이 바로 접속 · 같은 창 자동 재접속키는 이 창 것(m2_rtkd) 먼저
@@ -1232,7 +1233,7 @@ body.nv2.nv2-dark .ext-frame{background:#fff;}
     <div id="testBanner" class="test-banner hidden">테스트 시트에 연결되어 있음 · 실제 업무 데이터 아님</div>
     <div class="hdr"><div class="top-in">
       <div class="logo" onclick="goHome()" style="cursor:pointer" title="오늘 할 일로"><img src="data:image/png;base64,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" alt="CI"></div>
-      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.36</span></h1>
+      <h1 onclick="goHome()" style="cursor:pointer" title="오늘 할 일로">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.6;font-weight:400;">v1.37</span></h1>
       <div class="who"><select id="hqPick" class="hbtn hidden" style="padding:5px 8px;" title="본부" onchange="pickFilter('hq',this.value)"></select><select id="teamPick" class="hbtn hidden" style="padding:5px 8px;" title="팀" onchange="pickFilter('team',this.value)"></select><select id="viewPick" class="hbtn hidden" style="padding:5px 10px;" title="볼 인원 선택" onchange="if(this.value)changeViewAs(this.value)"></select><button id="calcBtn" class="hbtn bell" onclick="openCalc(event)" title="계산기 (마크업·CPA 성과·ROAS·일예산)">🧮</button><button id="bellBtn" class="hbtn bell" onclick="toggleMenu('bell',event)" title="알림">🔔<i id="bellDot" class="sgdot hidden"></i></button><span class="um-wrap"><button id="whoName" class="user-chip" onclick="toggleMenu('user',event)"></button><div id="userMenu" class="hmenu hidden"></div></span><div id="bellMenu" class="hmenu bellm hidden"></div><button id="cmtBtn" class="hbtn hidden" onclick="openInbox()">💬 코멘트<i id="cmtDot" class="sgdot hidden"></i></button><button id="sgBtn" class="hbtn" onclick="openSg()" title="대시보드 수정·개선 건의">💡 수정건의<i id="sgDot" class="sgdot hidden"></i></button><a id="sheetLink" class="hbtn hidden" target="_blank" rel="noopener" style="text-decoration:none;" title="내 구글시트 새 창으로 열기">📄 내 구글시트</a><span id="rfAt" class="rf-at" title="마지막으로 데이터를 불러온 시각"></span><button class="hbtn" id="rfBtn" onclick="refreshRows()">새로고침</button><button class="hbtn" id="btnLogout" onclick="logout()">로그아웃</button></div>
     </div></div>
     <div class="tabs">
@@ -1289,7 +1290,9 @@ function setApiUrl(){const v=prompt('파일럿 Apps Script 웹앱 주소 (…/ex
 
 // ── 서버 호출 (조회=GET, 저장=POST) ──────────────────────────────────
 const ROWS_TIMEOUT=45000;
+const MGR_BLOCK=['create','recall','update','undo','txAmount','goalSet'];   // [v1.37] 부서장 보기에서 막는 저장 (서버도 막음)
 async function api(action,params,post){
+  if(S.mgr&&MGR_BLOCK.includes(action))return{success:false,blocked:true,error:'부서장 보기라 저장되지 않음 (화면 확인용)'};
   const url=apiUrl();
   if(!url)return{success:false,error:'서버 주소가 설정되지 않았습니다 (로그인 화면 하단 \'서버 주소 설정\')'};
   const p=Object.assign({token:S.token,role:S.role},(S.master||S.mgr)?{viewAs:S.viewAs}:{},params||{});
@@ -1392,9 +1395,9 @@ async function loadRows(){
     if(!keep){S.rows=[];S.history=[];try{if(S.today)renderAll();}catch(e){}document.getElementById('tabToday').innerHTML='<div class="empty">'+esc(why)+'</div>';}   // 다른 인원으로 바꾸다 실패 → 이전 인원 데이터 지움
     rfBar('새로고침 실패'+(keep?' · '+RF.at+' 데이터를 보는 중':'')+' ('+why+')');return;}
   {const d=new Date();RF.at=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');RF.who=who;rfTime();}
-  {const sl=document.getElementById('sheetLink');if(r.sheetUrl){sl.href=r.sheetUrl;sl.textContent='📄 '+(r.masterView?(r.viewAs||'')+' 구글시트':'내 구글시트');sl.classList.remove('hidden');}else sl.classList.add('hidden');}S.rows=r.compact?r.rows.map(fillRow):r.rows;S.today=r.today;S.grades=r.grades;S.readOnly=!!r.readOnly||S.mgr;/* master는 버튼 전부 보임 · 사원 시트 저장은 서버에서 막힘 */if(r.history)S.history=r.history;else{if(S.histFor!==(S.viewAs||S.name))S.history=[];loadHist();}
+  {const sl=document.getElementById('sheetLink');if(r.sheetUrl){sl.href=r.sheetUrl;sl.textContent='📄 '+(r.masterView?(r.viewAs||'')+' 구글시트':'내 구글시트');sl.classList.remove('hidden');}else sl.classList.add('hidden');}S.rows=r.compact?r.rows.map(fillRow):r.rows;S.today=r.today;S.grades=r.grades;S.readOnly=!!r.readOnly&&!S.mgr;/* [v1.37] 부서장도 버튼 전부 보임 · 저장은 api()에서 막음 *//* master는 버튼 전부 보임 · 사원 시트 저장은 서버에서 막힘 */if(r.history)S.history=r.history;else{if(S.histFor!==(S.viewAs||S.name))S.history=[];loadHist();}
   const tb=document.getElementById('testBanner');
-  if(S.mgr){tb.textContent='부서장 보기 · '+(r.viewAs||S.viewAs)+' 데이터 · 보기 전용 (업체 카드에서 코멘트 남기기 가능)';tb.classList.remove('hidden');}
+  if(S.mgr){tb.textContent='부서장 보기 · '+(r.viewAs||S.viewAs)+' 데이터 · 사원 화면과 동일 · 저장은 안 됨 (코멘트만 가능)';tb.classList.remove('hidden');}
   else if(S.master){const v=r.viewAs||S.viewAs;tb.textContent=v==='(테스트 시트)'?'관리자 · 테스트 시트 · 저장하면 테스트 시트에 실제로 기록됨':'관리자 보기 · '+v+' 데이터 · 저장하면 오류 (테스트 시트에서만 저장 가능)';tb.classList.remove('hidden');}
   else if(S.readOnly){tb.textContent='불러오기 확인 단계(읽기 전용) · 저장은 아직 안 됨';tb.classList.remove('hidden');}
   else if(S.testMode){tb.textContent='테스트 시트에 연결되어 있음 · 실제 업무 데이터 아님';tb.classList.remove('hidden');}
@@ -1971,7 +1974,7 @@ function renderPerf(){
       (c[0]==='이관완료'?'<span class="ps perf-amt">💰 확정 '+b.txCnt+'건 · '+fmtMan(b.txSum)+'원'+(b.txMiss?' <span style="color:#c62828">(금액 미입력 '+b.txMiss+')</span>':'')+'</span>':'')+'</button>';}).join('')+'</div>';
   if(PERF.open){
     const l=b.cards[PERF.open],lim=PERF.more[PERF.open]?l.length:10,c=PERF_CARDS.find(x=>x[0]===PERF.open);
-    const isTx=PERF.open==='이관완료',mine=!S.master&&!S.mgr;
+    const isTx=PERF.open==='이관완료',mine=!S.master;
     const amtCell=x=>{if(!isTx)return '';const ts=b.txBy[x.key]||[];if(!ts.length)return '<td class="muted" title="이관 확인에서 오늘 이관으로 올리지 않은 건">-</td>';
       return '<td>'+ts.map(t=>(t.amount?'<b>'+fmtMan(t.amount)+'원</b>':'<span style="color:#c62828">미입력</span>')+(mine?' <a href="#" onclick="event.stopPropagation();txEdit(\''+esc(t.id)+'\','+(t.amount||0)+');return false;">수정</a>':'')).join('<br>')+'</td>';};
     h+='<div class="perf-list"><div class="perf-lh">'+c[1]+' · '+l.length+'건'+(isTx?' · 확정 이관 금액 합계 <b>'+fmtMan(b.txSum)+'원</b>':'')+'</div>'+(l.length?'<table class="list"><thead><tr><th>현재</th><th>업체명</th>'+(isTx?'<th>실제 월예산</th>':'')+'<th>구분</th><th>이번 달 흐름</th><th>최근 변경</th></tr></thead><tbody>'+
@@ -3195,13 +3198,14 @@ function writtenToday(){const t=S.today;let n=0;S.rows.forEach(r=>{if(r.firstCal
 /* 숫자 칸 누르면 해당 목록으로 (상단 바·NOTICE 높이만큼 띄움) */
 function tdGo(id){const el=document.getElementById(id);if(!el){toast('해당 목록이 비어 있어요',1200);return;}if(el.tagName==='DETAILS')el.open=true;const top=el.getBoundingClientRect().top+scrollY-((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topH'))||70)+70);window.scrollTo({top,behavior:'smooth'});}
 function goalHtml(){
-  if(S.mgr||!S.today)return '<div id="goalBar"></div>';
-  const g=S.goal||0,n=writtenToday();
+  if(!S.today)return '<div id="goalBar"></div>';
+  const g=S.mgr?0:S.goal||0,n=writtenToday();
   if(!g)return '<div id="goalBar" class="goal-mini"><button class="gset" onclick="goalEdit()">🎯 오늘 목표 정하기</button></div>';
   const pct=Math.min(100,Math.round(n/g*100)),done=n>=g;
   return '<div id="goalBar" class="goal-mini'+(done?' done':'')+'" title="DB 작성수 = 신규등록 + 통화완료 + 부재"><span>🎯 DB 작성 <b>'+n+'</b>/'+g+(done?' 달성! 👏':'')+'</span><div class="gbar"><i style="width:'+pct+'%"></i></div><button class="gset" onclick="goalEdit()">변경</button></div>';
 }
 async function goalEdit(){
+  if(S.mgr){toast('목표는 사원 본인 화면에서만 보이고 정할 수 있음',2500);return;}
   const v=prompt('오늘 목표 DB 작성수 (신규등록 + 통화완료 + 부재 기록)\n한 번 정하면 매일 같은 목표로 유지됨. 0 = 끄기',S.goal||30);if(v===null)return;
   const n=parseInt(v,10);if(isNaN(n)||n<0){toast('숫자로 입력하세요',1500);return;}
   const r=await api('goalSet',{goal:n},true);if(!r||!r.success){toast((r&&r.error)||'저장 실패',2500);return;}
@@ -3313,8 +3317,8 @@ function toggleMenu(k,e){
     const sl=document.getElementById('sheetLink'),viewer=S.master||S.mgr;
     m.innerHTML=(sl&&sl.href&&!sl.classList.contains('hidden')?'<a href="'+esc(sl.href)+'" target="_blank" rel="noopener" onclick="closeMenus()">📄 '+esc(sl.textContent.replace('📄 ',''))+'</a>':'')+
       '<button onclick="closeMenus();openSg()">💡 수정건의'+((S.master?SG.open:SG.unread)?'<span class="n">'+(S.master?SG.open:SG.unread)+'</span>':'')+'</button>'+
-      (S.mgr?'':'<button onclick="closeMenus();goalEdit()">🎯 오늘 목표 설정 <span class="muted" style="margin-left:auto;font-size:12px">'+(S.goal?S.goal+'건':'미설정')+'</span></button>')+
-      (S.mgr?'':'<button onclick="closeMenus();admMgrEditAny()">🔑 네이버 관리계정 번호</button>')+
+      ('<button onclick="closeMenus();goalEdit()">🎯 오늘 목표 설정 <span class="muted" style="margin-left:auto;font-size:12px">'+(S.goal&&!S.mgr?S.goal+'건':S.mgr?'':'미설정')+'</span></button>')+
+      ('<button onclick="closeMenus();admMgrEditAny()">🔑 네이버 관리계정 번호</button>')+
       '<hr>'+(NV2?'<div class="mh">화면 모드</div><div class="thm">'+[['light','밝음'],['gray','그레이'],['dark','어두움']].map(t=>'<button class="'+(nv2Theme()===t[0]?'on':'')+'" onclick="event.stopPropagation();nv2Theme(\''+t[0]+'\');this.parentNode.querySelectorAll(\'button\').forEach(b=>b.classList.toggle(\'on\',b===this))">'+t[1]+'</button>').join('')+'</div>':'')+(NV2?'<button onclick="closeMenus();nv2Big()">🔠 글자 크게 <span class="muted" style="margin-left:auto;font-size:12px">'+(document.body.classList.contains('nv2-big')?'켜짐':'꺼짐')+'</span></button>':'')+'<button onclick="nv2Set('+(NV2?0:1)+')">'+(NV2?'↺ 예전 디자인으로':'✨ 새 디자인으로')+'</button>'+
       (AUTO_LOGIN?'':'<hr><button onclick="closeMenus();logout()">↩ 로그아웃</button>');
   }else renderBellMenu(m);
