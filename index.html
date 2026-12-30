@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>미래아이엔씨 통합DB (관리자용) v5.148</title>
+<title>미래아이엔씨 통합DB (관리자용) v5.149</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link id="nvFont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -345,7 +345,7 @@ tr:hover td{background:var(--surface2);}
         <img src="ci_logo/CI-png파일.png" alt="CI" style="width:26px;height:26px;object-fit:contain;">
       </div>
       <div>
-        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.148</span></h1>
+        <h1 style="margin:0;">미래아이엔씨 통합DB <span style="font-size:12px;opacity:.75;font-weight:500;">관리자용</span> <span style="font-size:12px;opacity:.6;font-weight:400;">v5.149</span></h1>
         <div class="scope" id="headerScope">-</div>
       </div>
     </div>
@@ -2769,6 +2769,7 @@ function _promoLoad(promo){const el=document.getElementById('promoContent');if(!
   el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-sub);"><div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:#3949ab;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;"></div>불러오는 중...</div>';fetch(promo.file+'?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('파일을 불러올 수 없습니다 ('+r.status+')');return r.text();}).then(html=>{el.innerHTML='';const iframe=document.createElement('iframe');iframe.style.cssText='width:100%;border:none;display:block;min-height:200px;';iframe.scrolling='no';el.appendChild(iframe);iframe.srcdoc=html;iframe.addEventListener('load',function(){try{const body=iframe.contentDocument.body;iframe.style.height=(body.scrollHeight+40)+'px';const ro=new ResizeObserver(function(){try{iframe.style.height=(iframe.contentDocument.body.scrollHeight+40)+'px';}catch(e){}});ro.observe(body);}catch(e){iframe.style.height='800px';}});}).catch(e=>{el.innerHTML='<div style="text-align:center;padding:60px;color:#c62828;">❌ '+e.message+'</div>';});}
 </script>
 <!-- [v5.137] 프로모션 화면 제목 옆 안내 문구 제거 -->
+<!-- [v5.149] 공지 줄에 사원 이관 축하도 표시 (고정 → 공지 → 이관 축하 최근순, 금색) · 누르면 댓글 보기·쓰기 · 5분마다 자동 갱신 -->
 <!-- [v5.148] (code2 v5.40) 허브에서 넘어오면(#hub=입장권) 로그인 없이 바로 접속 -->
 <!-- [v5.147] 팀원 DB·즐겨찾기: 가망도 버튼·놓친 재콜·정체 숫자를 고른 기간 안에서 세기 (기간 고르면 전체 = 표 건수) -->
 <!-- [v5.146] (서버 v5.39) '업데이트' 기준 = 첫콜·재콜·가망도 변경 (같은 DB 1번): 팀원 DB 날짜 기준 기본값 '업데이트' + 오늘·이번 주·이번 달·지난달·전체 버튼, 이번 달 업데이트 칸에 가망도 추가 -->
@@ -3152,6 +3153,8 @@ body.nv-on.nv-t-dark #coHist .ch-h{background:var(--sf)}
 .nv-ntc.on{background:var(--ac-s);border:1px solid var(--ac-l);border-left:4px solid var(--ac);font-weight:500;color:var(--tx)}
 .nv-ntc.on .lb{background:var(--ac);color:#fff;font-weight:600}
 .nv-ntc.on .sc{color:var(--t3);font-weight:400}
+.nv-ntc.cele{background:#FFF6DC;border-color:#F3DDB6;border-left-color:#C98A1B}.nv-ntc.cele .lb{background:#F3DDB6;color:#6B4206}.nv-ntc.cele .tt b{font-weight:600}
+body.nv-t-dark .nv-ntc.cele{background:rgba(230,184,102,.12);border-color:rgba(230,184,102,.38)}body.nv-t-dark .nv-ntc.cele .lb{background:rgba(230,184,102,.25);color:#E6B866}
 .nv-ntc.pin{background:var(--ac);border-color:var(--ac);color:#fff}
 .nv-ntc.pin .lb{background:rgba(255,255,255,.2);color:#fff}
 .nv-ntc.pin .sc,.nv-ntc.pin .nb{color:rgba(255,255,255,.78)}
@@ -3311,7 +3314,7 @@ function nvBuild(){
 function nvSideHtml(){
   const it=(p,label,extra)=>'<button class="nv-nav'+(NV.page===p?' on':'')+'" onclick="nvGo(\''+p+'\')" title="'+label+'">'+nvSvg(p)+'<span class="lb">'+label+'</span>'+(extra||'')+'</button>';
   const gl=t=>'<div class="nv-gl"><span>'+t+'</span></div>';
-  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.147</small></div></div>'+
+  return '<div class="nv-brand" onclick="nvHome()" title="팀 홈으로"><img src="ci_logo/CI-png파일.png" alt=""><div class="lb"><b>미래아이엔씨 통합DB</b><small>관리자용 · v5.149</small></div></div>'+
     '<button class="nv-col" onclick="nvSetCol(!nvCol())" title="'+(nvCol()?'메뉴 펼치기':'메뉴 접기')+'">'+(nvCol()?'»':'«')+'<span class="lb">메뉴 접기</span></button>'+
     '<div class="nv-navs">'+it('home','팀 홈')+it('db','팀원 DB')+it('fav','DB 즐겨찾기',(n=>'<span class="n nv-fav-new"'+(n?'':' style="display:none"')+'>'+(n?'새 '+n:'')+'</span>')(nvFavRows().filter(nvFavNew).length)+'<span class="n nv-fav-n">'+nvFavRows().length+'</span>')+it('report','리포트')+
     gl('업무')+it('mission','업무미션')+it('promo','프로모션')+it('bm','사이트 북마크')+
@@ -4085,19 +4088,25 @@ function nvCkOpen(i){const it=NV.ck&&NV.ck[i];if(!it)return;const r=it.r,fc=norm
 let _nvNtc=null,_nvNtcI=0,_nvNtcAt=0,_nvNtcHold=0;
 /* 여러 건이면 5초마다 다음 공지 (마우스 올리면 멈춤) */
 setInterval(()=>{if(_nvNtcHold||!_nvNtc||_nvNtc.length<2||!document.getElementById('nvNtc'))return;_nvNtcI++;nvNoticeDraw();},5000);
+/* [v5.149] 이관 축하 (사원 NOTICE와 같은 글) */
+function nvNtcOrd(b){return b.kind==='이관'?2:b.pinned?0:1;}
+function nvCeleHtml(b){const m=+b.band||0,w=m>=10000?(m%10000?Math.floor(m/10000)+'억 '+(m%10000)+'만':m/10000+'억'):m+'만';
+  return '<b>'+nvE((b.team?b.team+' ':'')+(b.author||''))+'</b>님 이관을 축하드립니다!'+(m?' ('+w+'원대 광고주)':'');}
+setInterval(()=>{if(_nvNtc&&document.visibilityState==='visible'&&document.getElementById('nvNtc'))nvNoticeLoad(true);},300000);
 async function nvNoticeLoad(force){
   const box=document.getElementById('nvNtc');if(!box)return;
   if(!force&&_nvNtc&&Date.now()-_nvNtcAt<60000){nvNoticeDraw();return;}
   if(!_nvNtc){NV.ntcErr='';box.innerHTML='<div class="nv-ntc"><span class="lb">공지</span><span class="tt mu" style="cursor:default">불러오는 중…</span></div>';}
   const r=await pApi('board',{});
-  if(r&&r.success){_nvNtc=(r.active||[]).filter(b=>b.kind==='공지').sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));/* 고정 공지 먼저 */NV.ntcErr='';}else{_nvNtc=_nvNtc||[];NV.ntcErr=(r&&r.error)||'공지를 불러오지 못했어요';}
+  if(r&&r.success){_nvNtc=(r.active||[]).filter(b=>b.kind==='공지'||b.kind==='이관').sort((a,b)=>nvNtcOrd(a)-nvNtcOrd(b));/* 고정 → 공지 → 이관 축하 (같은 종류는 서버 순서 = 최근 먼저) */NV.ntcErr='';}else{_nvNtc=_nvNtc||[];NV.ntcErr=(r&&r.error)||'공지를 불러오지 못했어요';}
   _nvNtcAt=Date.now();_nvNtcI=0;nvNoticeDraw();}
 function nvNoticeDraw(){const box=document.getElementById('nvNtc');if(!box)return;const L=_nvNtc||[];
   const w=' <a href="#" class="nv-ntc-w" onclick="NV.page=\'post\';NP.tab=\'ntc\';nvRender();return false">공지 쓰기 →</a>';
   if(NV.ntcErr&&!L.length){box.innerHTML='<div class="nv-ntc err"><span class="lb">공지</span><span class="tt" style="cursor:default">'+nvE(NV.ntcErr)+' <a href="#" onclick="nvNoticeLoad(true);return false">다시 시도</a></span></div>';return;}
   if(!L.length){box.innerHTML='<div class="nv-ntc"><span class="lb">공지</span><span class="tt mu" style="cursor:default">지금 노출 중인 공지가 없어요</span>'+w+'</div>';return;}
   const b=L[_nvNtcI%L.length];
-  box.innerHTML='<div class="nv-ntc on'+(b.pinned?' pin':'')+'" onmouseenter="_nvNtcHold=1" onmouseleave="_nvNtcHold=0"><span class="lb">'+(b.pinned?'📌 고정':'📢 공지')+(L.length>1?' '+(_nvNtcI%L.length+1)+'/'+L.length:'')+'</span><span class="tt" onclick="nvNoticeOpen()">'+nvE(b.title||'(제목 없음)')+'<span class="sc">'+nvE(b.scopeLabel||'')+(b.author?' · '+nvE(b.author):'')+(b.cmt?' · 💬 '+((b.comments||[]).length):'')+'</span></span>'+(L.length>1?'<button class="nb" onclick="_nvNtcI=(_nvNtcI+L_len()-1)%L_len();nvNoticeDraw()" title="이전">‹</button><button class="nb" onclick="_nvNtcI++;nvNoticeDraw()" title="다음">›</button>':'')+w+'</div>';}
+  const ce=b.kind==='이관';
+  box.innerHTML='<div class="nv-ntc on'+(ce?' cele':b.pinned?' pin':'')+'" onmouseenter="_nvNtcHold=1" onmouseleave="_nvNtcHold=0"><span class="lb">'+(ce?'🎉 이관 축하':b.pinned?'📌 고정':'📢 공지')+(L.length>1?' '+(_nvNtcI%L.length+1)+'/'+L.length:'')+'</span><span class="tt" onclick="nvNoticeOpen()">'+(ce?nvCeleHtml(b)+(b.body?' “'+nvE(b.body)+'”':''):nvE(b.title||'(제목 없음)'))+'<span class="sc">'+(ce?nvE(String(b.start||'').slice(11,16))+(b.cheers?' · 👏 '+b.cheers:''):nvE(b.scopeLabel||'')+(b.author?' · '+nvE(b.author):''))+(b.cmt?' · 💬 '+((b.comments||[]).length):'')+'</span></span>'+(L.length>1?'<button class="nb" onclick="_nvNtcI=(_nvNtcI+L_len()-1)%L_len();nvNoticeDraw()" title="이전">‹</button><button class="nb" onclick="_nvNtcI++;nvNoticeDraw()" title="다음">›</button>':'')+w+'</div>';}
 function L_len(){return (_nvNtc||[]).length||1;}
 function nvNoticeOpen(){const L=_nvNtc||[];if(!L.length)return;NV.ntcCur=L[_nvNtcI%L.length];nvNoticeModal();}
 function nvNoticeModal(){const b=NV.ntcCur;if(!b)return;
@@ -4107,7 +4116,7 @@ function nvNoticeModal(){const b=NV.ntcCur;if(!b)return;
     (cm.length?cm.map(c=>'<div class="i"><b>'+nvE(c.name)+'</b>'+(c.team?'<small>'+nvE(c.team)+'</small>':'')+'<span class="t">'+nvE(c.text)+'</span><small class="tm">'+nvE(String(c.ts||'').slice(5,16))+'</small></div>').join(''):'<div class="e">아직 댓글이 없어요</div>')+
     '<div class="f"><input id="nvNcmIn" maxlength="200" placeholder="댓글 남기기 (Enter)" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)nvNoticeCmt()"><button class="nv-btn p" onclick="nvNoticeCmt()">등록</button></div></div>'
     :'<div class="nv-ncm"><div class="e">댓글을 받지 않는 공지예요 · 👏 '+(b.cheers||0)+'</div></div>';
-  m.innerHTML='<div class="bx"><h3>'+nvE(b.title||'공지')+'</h3><div class="mt">'+nvE(b.scopeLabel||'')+(b.author?' · '+nvE(b.author):'')+(b.start?' · '+nvE(String(b.start).slice(0,16)):'')+'</div><div class="bd">'+nvE(b.body||'')+'</div>'+cmH+'<div class="ft"><button class="nv-btn" style="height:34px;padding:0 14px;border:1px solid var(--ln3);border-radius:8px;background:var(--sf);cursor:pointer" onclick="document.getElementById(\'nvModal\').style.display=\'none\'">닫기</button></div></div>';
+  m.innerHTML='<div class="bx"><h3>'+(b.kind==='이관'?'🎉 '+nvCeleHtml(b):nvE(b.title||'공지'))+'</h3><div class="mt">'+(b.kind==='이관'?'이관 축하':nvE(b.scopeLabel||'')+(b.author?' · '+nvE(b.author):''))+(b.start?' · '+nvE(String(b.start).slice(0,16)):'')+'</div><div class="bd">'+(b.kind==='이관'&&b.body?'“'+nvE(b.body)+'”':nvE(b.body||''))+'</div>'+cmH+'<div class="ft"><button class="nv-btn" style="height:34px;padding:0 14px;border:1px solid var(--ln3);border-radius:8px;background:var(--sf);cursor:pointer" onclick="document.getElementById(\'nvModal\').style.display=\'none\'">닫기</button></div></div>';
   m.style.display='flex';}
 async function nvNoticeCmt(){const b=NV.ntcCur,el=document.getElementById('nvNcmIn');if(!b||!el)return;const t=el.value.trim();if(!t)return;el.disabled=true;
   const r=await pApi('boardComment',{id:b.id,text:t});
